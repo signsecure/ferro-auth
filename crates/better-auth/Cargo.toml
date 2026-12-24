@@ -1,0 +1,41 @@
+[package]
+name = "better-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+better-auth-core.workspace = true
+better-auth-crypto.workspace = true
+better-auth-utils.workspace = true
+better-auth-oauth2.workspace = true
+better-auth-adapters.workspace = true
+better-auth-social-providers.workspace = true
+better-auth-telemetry.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_urlencoded.workspace = true
+indexmap.workspace = true
+dashmap.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+url.workspace = true
+regex.workspace = true
+percent-encoding.workspace = true
+http.workspace = true
+http-body-util.workspace = true
+axum.workspace = true
+tower.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+reqwest.workspace = true
