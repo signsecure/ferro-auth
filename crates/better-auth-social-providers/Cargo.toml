@@ -27,6 +27,7 @@ thiserror.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+better-auth-adapters.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 axum.workspace = true
 tower.workspace = true

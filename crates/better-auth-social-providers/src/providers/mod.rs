@@ -1,0 +1,78 @@
+//! One module per provider.
+
+mod apple;
+mod atlassian;
+mod cloudflare;
+mod cognito;
+mod discord;
+mod dropbox;
+mod facebook;
+mod figma;
+mod github;
+mod gitlab;
+mod google;
+mod huggingface;
+mod kakao;
+mod kick;
+mod line;
+mod linear;
+mod linkedin;
+mod microsoft_entra_id;
+mod naver;
+mod notion;
+mod paybin;
+mod paypal;
+mod polar;
+mod railway;
+mod reddit;
+mod roblox;
+mod salesforce;
+mod slack;
+mod spotify;
+mod tiktok;
+mod twitch;
+mod twitter;
+mod vercel;
+mod vk;
+mod wechat;
+mod zoom;
+
+pub use apple::{Apple, AppleOptions};
+pub use atlassian::{Atlassian, AtlassianOptions};
+pub use cloudflare::{Cloudflare, CloudflareOptions, CloudflareTokenEndpointAuth};
+pub use cognito::{Cognito, CognitoOptions};
+pub use discord::{Discord, DiscordOptions};
+pub use dropbox::{Dropbox, DropboxAccessType, DropboxOptions};
+pub use facebook::{Facebook, FacebookOptions};
+pub use figma::{Figma, FigmaOptions};
+pub use github::{GitHub, GitHubOptions};
+pub use gitlab::{GitLab, GitLabOptions};
+pub use google::{
+    Google, GoogleAccessType, GoogleOptions, VerifyGoogleIdTokenOptions,
+    is_google_hosted_domain_allowed, verify_google_id_token,
+};
+pub use huggingface::{HuggingFace, HuggingFaceOptions};
+pub use kakao::{Kakao, KakaoOptions};
+pub use kick::{Kick, KickOptions};
+pub use line::{Line, LineOptions};
+pub use linear::{Linear, LinearOptions};
+pub use linkedin::{LinkedIn, LinkedInOptions};
+pub use microsoft_entra_id::{Microsoft, MicrosoftOptions};
+pub use naver::{Naver, NaverOptions};
+pub use notion::{Notion, NotionOptions};
+pub use paybin::{Paybin, PaybinOptions};
+pub use paypal::{PayPal, PayPalEnvironment, PayPalOptions};
+pub use polar::{Polar, PolarOptions};
+pub use railway::{Railway, RailwayOptions};
+pub use reddit::{Reddit, RedditOptions};
+pub use roblox::{Roblox, RobloxOptions};
+pub use salesforce::{Salesforce, SalesforceEnvironment, SalesforceOptions};
+pub use slack::{Slack, SlackOptions};
+pub use spotify::{Spotify, SpotifyOptions};
+pub use tiktok::{TikTok, TikTokOptions};
+pub use twitch::{Twitch, TwitchOptions};
+pub use twitter::{Twitter, TwitterOptions};
+pub use vercel::{Vercel, VercelOptions};
+pub use vk::{Vk, VkOptions, VkScheme};
+pub use wechat::{WeChat, WeChatLang, WeChatOptions, WeChatPlatform};
+pub use zoom::{Zoom, ZoomOptions};
