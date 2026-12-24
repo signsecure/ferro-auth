@@ -1,0 +1,88 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/better-auth-utils",
+    "crates/better-auth-crypto",
+    "crates/better-auth-core",
+    "crates/better-auth-oauth2",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+# Internal workspace crates
+better-auth-utils = { path = "crates/better-auth-utils" }
+better-auth-crypto = { path = "crates/better-auth-crypto" }
+better-auth-core = { path = "crates/better-auth-core" }
+better-auth-oauth2 = { path = "crates/better-auth-oauth2" }
+
+# Async & runtime
+tokio = { version = "1", features = ["full"] }
+async-trait = "0.1"
+futures = "0.3"
+
+# Serialization & data structures
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+indexmap = { version = "2", features = ["serde"] }
+dashmap = "6"
+bytes = "1"
+
+# Time, IDs, URLs, Regex
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+url = { version = "2", features = ["serde"] }
+regex = "1"
+percent-encoding = "2"
+unicode-normalization = "0.1"
+
+# HTTP & Web
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["full"] }
+hyper-util = { version = "0.1", features = ["full"] }
+axum = { version = "0.8", features = ["macros"] }
+tower = { version = "0.5", features = ["util"] }
+cookie = "0.18"
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json", "charset", "http2"] }
+
+# Pure-Rust Cryptography (zero C compiler dependencies)
+scrypt = "0.11"
+sha2 = "0.10"
+sha1 = "0.10"
+sha3 = "0.10"
+hmac = "0.12"
+hkdf = "0.12"
+pbkdf2 = "0.12"
+chacha20poly1305 = "0.10"
+aes = "0.8"
+aes-gcm = "0.10"
+cbc = "0.1"
+cipher = { version = "0.4", features = ["block-padding"] }
+ed25519-dalek = { version = "2", features = ["rand_core", "pkcs8"] }
+p256 = { version = "0.13", features = ["ecdsa", "pkcs8", "jwk"] }
+p384 = { version = "0.13", features = ["ecdsa", "pkcs8", "jwk"] }
+k256 = { version = "0.13", features = ["ecdsa"] }
+rsa = { version = "0.9", features = ["sha2", "pem"] }
+subtle = "2"
+rand = "0.8"
+getrandom = "0.2"
+base64 = "0.22"
+hex = "0.4"
+data-encoding = "2"
+
+# Error handling & observability
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+
+# XML / Compression (for SAML SSO)
+quick-xml = "0.37"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+# CLI
+clap = { version = "4", features = ["derive"] }
