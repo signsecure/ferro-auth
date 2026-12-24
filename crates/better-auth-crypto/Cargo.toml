@@ -5,9 +5,8 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-tokio.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["preserve_order", "float_roundtrip"] }
 indexmap.workspace = true
 chrono.workspace = true
 uuid.workspace = true
@@ -15,10 +14,8 @@ url.workspace = true
 percent-encoding.workspace = true
 unicode-normalization.workspace = true
 http.workspace = true
-cookie.workspace = true
 scrypt.workspace = true
 sha2.workspace = true
-sha1.workspace = true
 hmac.workspace = true
 hkdf.workspace = true
 chacha20poly1305.workspace = true
@@ -34,9 +31,5 @@ subtle.workspace = true
 rand.workspace = true
 base64.workspace = true
 hex.workspace = true
-data-encoding.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
-
-[dev-dependencies]
-tokio = { workspace = true, features = ["test-util"] }

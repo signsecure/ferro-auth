@@ -1,0 +1,27 @@
+[package]
+name = "better-auth-adapters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+better-auth-core.workspace = true
+better-auth-crypto.workspace = true
+better-auth-utils.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+dashmap.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

@@ -5,6 +5,10 @@ members = [
     "crates/better-auth-crypto",
     "crates/better-auth-core",
     "crates/better-auth-oauth2",
+    "crates/better-auth-adapters",
+    "crates/better-auth-social-providers",
+    "crates/better-auth-i18n",
+    "crates/better-auth-telemetry",
 ]
 
 [workspace.package]
@@ -18,6 +22,10 @@ better-auth-utils = { path = "crates/better-auth-utils" }
 better-auth-crypto = { path = "crates/better-auth-crypto" }
 better-auth-core = { path = "crates/better-auth-core" }
 better-auth-oauth2 = { path = "crates/better-auth-oauth2" }
+better-auth-adapters = { path = "crates/better-auth-adapters" }
+better-auth-social-providers = { path = "crates/better-auth-social-providers" }
+better-auth-i18n = { path = "crates/better-auth-i18n" }
+better-auth-telemetry = { path = "crates/better-auth-telemetry" }
 
 # Async & runtime
 tokio = { version = "1", features = ["full"] }
@@ -66,6 +74,7 @@ cipher = { version = "0.4", features = ["block-padding"] }
 ed25519-dalek = { version = "2", features = ["rand_core", "pkcs8"] }
 p256 = { version = "0.13", features = ["ecdsa", "pkcs8", "jwk"] }
 p384 = { version = "0.13", features = ["ecdsa", "pkcs8", "jwk"] }
+p521 = { version = "0.13", features = ["ecdsa", "pkcs8", "jwk"] }
 k256 = { version = "0.13", features = ["ecdsa"] }
 rsa = { version = "0.9", features = ["sha2", "pem"] }
 subtle = "2"
@@ -74,6 +83,9 @@ getrandom = "0.2"
 base64 = "0.22"
 hex = "0.4"
 data-encoding = "2"
+
+# Databases
+rusqlite = { version = "0.32", features = ["bundled"] }
 
 # Error handling & observability
 thiserror = "2"
@@ -86,3 +98,22 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 
 # CLI
 clap = { version = "4", features = ["derive"] }
+
+# Keep exact upstream cryptographic costs while making debug test suites fast
+[profile.dev.package.scrypt]
+opt-level = 3
+
+[profile.dev.package.salsa20]
+opt-level = 3
+
+[profile.dev.package.rsa]
+opt-level = 3
+
+[profile.dev.package.num-bigint-dig]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.pbkdf2]
+opt-level = 3
