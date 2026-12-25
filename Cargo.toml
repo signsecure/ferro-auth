@@ -17,6 +17,13 @@ members = [
     "crates/better-auth-plugins-auth",
     "crates/better-auth-plugins-org",
     "crates/better-auth-plugins-web",
+    "crates/better-auth-oauth-provider",
+    "crates/better-auth-mcp",
+    "crates/better-auth-sso",
+    "crates/better-auth-scim",
+    "crates/better-auth-api-key",
+    "crates/better-auth-passkey",
+    "crates/better-auth-stripe",
 ]
 
 [workspace.package]
@@ -42,6 +49,13 @@ better-auth = { path = "crates/better-auth" }
 better-auth-plugins-auth = { path = "crates/better-auth-plugins-auth" }
 better-auth-plugins-org = { path = "crates/better-auth-plugins-org" }
 better-auth-plugins-web = { path = "crates/better-auth-plugins-web" }
+better-auth-oauth-provider = { path = "crates/better-auth-oauth-provider" }
+better-auth-mcp = { path = "crates/better-auth-mcp" }
+better-auth-sso = { path = "crates/better-auth-sso" }
+better-auth-scim = { path = "crates/better-auth-scim" }
+better-auth-api-key = { path = "crates/better-auth-api-key" }
+better-auth-passkey = { path = "crates/better-auth-passkey" }
+better-auth-stripe = { path = "crates/better-auth-stripe" }
 
 # Async & runtime
 tokio = { version = "1", features = ["full"] }
@@ -108,9 +122,13 @@ thiserror = "2"
 anyhow = "1"
 tracing = "0.1"
 
-# XML / Compression (for SAML SSO)
+# XML / Compression / Certificates / CBOR (for SAML SSO & WebAuthn Passkey)
 quick-xml = "0.37"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+der = { version = "0.7", features = ["pem"] }
+spki = { version = "0.7", features = ["pem"] }
+x509-cert = { version = "0.2", features = ["pem"] }
+ciborium = "0.2"
 
 # CLI
 clap = { version = "4", features = ["derive"] }
