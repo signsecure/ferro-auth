@@ -693,12 +693,16 @@ async fn m3_org_delete_guard_requires_auth_and_sanitizes_stripe_errors() {
         "unauthenticated request must make 0 Stripe calls"
     );
 
-    // 2. Authenticated non-member POST /organization/delete -> 403 and 0 Stripe calls
+    // 2. Authenticated non-member POST /organization/delete -> 400 (delegated to OrganizationPlugin) and 0 Stripe calls
     let non_member = inst
         .post("/organization/delete", json!({ "organizationId": org_id }))
         .headers(&outsider_headers)
         .await;
-    assert_eq!(non_member.status(), StatusCode::FORBIDDEN);
+    assert_eq!(non_member.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        non_member.json()["code"],
+        "USER_IS_NOT_A_MEMBER_OF_THE_ORGANIZATION"
+    );
     assert!(
         client.calls().is_empty(),
         "non-member request must make 0 Stripe calls"

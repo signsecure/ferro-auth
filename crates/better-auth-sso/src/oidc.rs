@@ -179,10 +179,19 @@ pub fn verify_id_token(
             })
     });
     use JwsAlgorithm::*;
-    let claims = if matches!(header["alg"].as_str(), Some("RS384" | "RS512")) {
+    let claims = if matches!(
+        header["alg"].as_str(),
+        Some("RS384" | "RS512" | "PS384" | "PS512" | "ES512")
+    ) {
         use better_auth_oauth2::jws::{JwtVerifyOptions, RawJwks, verify_jws_with_raw_jwks};
         let opts = JwtVerifyOptions {
-            algorithms: Some(vec!["RS384".into(), "RS512".into()]),
+            algorithms: Some(vec![
+                "RS384".into(),
+                "RS512".into(),
+                "PS384".into(),
+                "PS512".into(),
+                "ES512".into(),
+            ]),
             ..Default::default()
         };
         let verified = verify_jws_with_raw_jwks(token, &RawJwks(json!({"keys":keys.keys})), &opts)

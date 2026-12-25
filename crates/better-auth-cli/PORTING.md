@@ -16,7 +16,21 @@
 
 From a project directory, use `better-auth-cli init --yes` for the default SQLite setup. This writes `auth.json` and adds a secret to `.env` when none of the project environment files already defines it. Run `better-auth-cli generate --dry-run` for a preview or `better-auth-cli migrate --yes` to apply safe SQLite migrations. Use `--adapter` and `--dialect` to select another generator.
 
-The [built-in schemas](src/plugin_schemas.json) describe the default plugin tables, including Stripe subscriptions. Supply an explicit `schema` for custom plugins and variants. A plugin with no database fields can declare `"schema": {}`. The boolean `secondaryStorage` flag models the presence of secondary storage for schema generation. SeaORM emits index comments for migration authors and uses explicit relation variants when several foreign keys reference the same target.
+The [built-in schemas](src/plugin_schemas.json) match the tables of the Rust plugins. These plugin options change them:
+
+| Plugin | Option | Effect |
+|---|---|---|
+| `organization` | `teams.enabled` | Adds `team`, `teamMember`, `session.activeTeamId` and `invitation.teamId` |
+| `organization` | `dynamicAccessControl.enabled` | Adds `organizationRole` |
+| `last-login-method` | `storeInDatabase` | Adds `user.lastLoginMethod` |
+| `stripe` | `organization.enabled` | Adds `organization.stripeCustomerId` |
+| `stripe` | `subscription.enabled` | `false` removes `subscription`, which is included by default |
+| `username` | `displayUsername` | `false` removes `user.displayUsername` |
+| `two-factor` | `twoFactorTable` | Renames the `twoFactor` table |
+
+Use the plugin id `oauth-device-authorization` instead of `device-authorization` for the device flow of the OAuth provider. It has two more columns.
+
+Supply an explicit `schema` for custom plugins and other variants. It replaces the built-in tables of the plugin, except for `admin`, where it is merged, and the options above then have no effect. A plugin with no database fields can declare `"schema": {}`. The boolean `secondaryStorage` flag models the presence of secondary storage for schema generation. SeaORM emits index comments for migration authors and uses explicit relation variants when several foreign keys reference the same target.
 
 For admin creation, `--password-stdin` reads one line and preserves spaces in the password. The user and credential account are created in one transaction.
 
@@ -24,11 +38,11 @@ For admin creation, `--password-stdin` reads one line and preserves spaces in th
 
 The Rust CLI uses JSON or programmatic BetterAuthOptions. It does not execute JavaScript, TypeScript modules, AST transforms or framework build hooks. Init prompts for the app name and accepts flags for other settings. The generated Rust config includes basic URL and password settings and references the environment for its secret. Application-specific plugins and database wiring require application code. Live migrations, schema checks and admin creation use SQLite. Prisma merging recognizes one-line and multiline model blocks. It is not a full Prisma parser.
 
-Tests cover all 30 [upstream snapshots](tests/snapshots). Drizzle comparisons normalize whitespace, trailing commas, pure annotations and import order. Prisma comparisons normalize whitespace and equivalent single-column unique declarations, then require byte-identical output when merging into the existing snapshot. The SQL snapshot is compared through SQLite. Some upstream interactive, package installation, configuration loader, migration and command error scenarios have no exact Rust equivalents in this suite.
+Tests cover all 30 [upstream snapshots](tests/snapshots). They use the upstream `twoFactor` and `passkey` columns, since Rust adds `twoFactor.lastTotpStep` and makes `passkey.credentialID` unique. The [schema parity tests](tests/cases/schema_parity.rs) compare the built-in schemas with the real plugin crates and check a database migrated by the CLI. Drizzle comparisons normalize whitespace, trailing commas, pure annotations and import order. Prisma comparisons normalize whitespace and equivalent single-column unique declarations, then require byte-identical output when merging into the existing snapshot. The SQL snapshot is compared through SQLite. Some upstream interactive, package installation, configuration loader, migration and command error scenarios have no exact Rust equivalents in this suite.
 
 ## Test file mapping
 
-The [integration harness](tests/integration.rs) registers 275 Rust tests. Windows also runs two unit tests for executable resolution and Explorer exit handling. Some tests cover several inputs. The counts describe Rust test functions and do not imply one-to-one parity with upstream assertions.
+The [integration harness](tests/integration.rs) registers 281 Rust tests. Windows also runs two unit tests for executable resolution and Explorer exit handling. Some tests cover several inputs. The counts describe Rust test functions and do not imply one-to-one parity with upstream assertions.
 
 | Upstream file under `packages/cli` | Rust module | Tests |
 |---|---|---:|
@@ -44,7 +58,7 @@ The [integration harness](tests/integration.rs) registers 275 Rust tests. Window
 | `src/commands/init/utility/framework.test.ts` | [framework.rs](tests/cases/framework.rs) | 13 |
 | `test/generate.test.ts` | [generate.rs](tests/cases/generate.rs) | 48 |
 | `test/generate-all-db.test.ts` | [generate_all_db.rs](tests/cases/generate_all_db.rs) | 29 |
-| `test/get-config.test.ts` | [get_config.rs](tests/cases/get_config.rs) | 32 |
+| `test/get-config.test.ts` | [get_config.rs](tests/cases/get_config.rs) | 34 |
 | `src/commands/init/utility/imports.test.ts` | [imports.rs](tests/cases/imports.rs) | 10 |
 | `test/info.test.ts` | [info.rs](tests/cases/info.rs) | 7 |
 | `test/init.test.ts` | [init.rs](tests/cases/init.rs) | 3 |
@@ -58,3 +72,4 @@ The [integration harness](tests/integration.rs) registers 275 Rust tests. Window
 | `src/commands/init/utility/plugin.test.ts` | [plugin.rs](tests/cases/plugin.rs) | 40 |
 | `test/secret.test.ts` | [secret.rs](tests/cases/secret.rs) | 1 |
 | `test/upgrade.test.ts` | [upgrade.rs](tests/cases/upgrade.rs) | 4 |
+| None | [schema_parity.rs](tests/cases/schema_parity.rs) | 4 |

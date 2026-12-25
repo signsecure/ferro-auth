@@ -25,7 +25,7 @@ pub const DPOP_AUTHORIZATION_SCHEME: &str = "DPoP";
 pub const BEARER_AUTHORIZATION_SCHEME: &str = "Bearer";
 pub const DPOP_PROOF_TYPE: &str = "dpop+jwt";
 
-pub const DPOP_SIGNING_ALGORITHMS: &[&str] = &["EdDSA", "ES256", "PS256", "RS256"];
+pub const DPOP_SIGNING_ALGORITHMS: &[&str] = &["EdDSA", "ES256", "ES512", "PS256", "RS256"];
 
 const DEFAULT_DPOP_PROOF_MAX_AGE_SECONDS: i64 = 300;
 const MAX_DPOP_JTI_LENGTH: usize = 512;

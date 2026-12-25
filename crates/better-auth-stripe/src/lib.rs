@@ -696,11 +696,9 @@ impl Plugin for StripePlugin {
                         ))
                         .await?;
                     let Some(member) = member else {
-                        return Err(ApiError::from(
-                            StatusCode::FORBIDDEN,
-                            STRIPE_ERROR_CODES.UNAUTHORIZED,
-                        )
-                        .into());
+                        // Let OrganizationPlugin's own RBAC handler return the exact
+                        // organization authorization error without calling Stripe.
+                        return Ok(MiddlewareOutcome::Continue);
                     };
                     let roles = member
                         .get("role")
@@ -711,11 +709,7 @@ impl Plugin for StripePlugin {
                         .map(str::trim)
                         .any(|r| !r.is_empty() && !matches!(r, "member" | "admin"));
                     if !can_delete_role {
-                        return Err(ApiError::from(
-                            StatusCode::FORBIDDEN,
-                            STRIPE_ERROR_CODES.UNAUTHORIZED,
-                        )
-                        .into());
+                        return Ok(MiddlewareOutcome::Continue);
                     }
 
                     // Propagate DB errors (fail closed instead of skipping the guard).

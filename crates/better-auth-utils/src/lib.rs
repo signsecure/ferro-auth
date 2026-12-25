@@ -40,9 +40,9 @@ pub use host::{
 };
 pub use id::{generate_id, generate_random_string};
 pub use ip::{
-    GetIpHeaderOptions, IpAddressOptions, NormalizeIpOptions, create_rate_limit_key,
+    GetIpHeaderOptions, IpAddressOptions, NormalizeIpOptions, PeerAddr, create_rate_limit_key,
     find_invalid_trusted_proxies, get_ip, get_ip_from_header, is_ipv4, is_ipv6, is_valid_ip,
-    normalize_ip,
+    normalize_ip, resolve_request_ip,
 };
 pub use json::{
     is_iso8601_utc_date, parse_iso8601_utc_date, safe_json_parse, safe_json_parse_value,

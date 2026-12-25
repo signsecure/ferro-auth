@@ -445,7 +445,7 @@ async fn public_endpoints_and_issuer_change() {
 }
 #[test]
 fn rsa_id_token_algorithms() {
-    use better_auth_oauth2::jws::{SigningKeyMaterial, sign_jws};
+    use better_auth_oauth2::jws::{SigningKeyMaterial, generate_jwk_keypair, sign_jws};
     use rsa::traits::PublicKeyParts;
     let key = RsaPrivateKey::from_pkcs8_pem(KEY).unwrap();
     let keys = Jwks {
@@ -454,7 +454,7 @@ fn rsa_id_token_algorithms() {
         ],
     };
     let claims = json!({"iss":IDP,"aud":"client","sub":"alice","exp":Utc::now().timestamp()+300,"nonce":"abc"});
-    for alg in ["RS384", "RS512"] {
+    for alg in ["RS384", "RS512", "PS384", "PS512"] {
         let token = sign_jws(
             &serde_json::from_value(json!({"alg":alg})).unwrap(),
             claims.as_object().unwrap(),
@@ -464,6 +464,18 @@ fn rsa_id_token_algorithms() {
         assert!(oidc::verify_id_token(&token, keys.clone(), IDP, "client", "abc").is_ok());
         assert!(oidc::verify_id_token(&token, keys.clone(), IDP, "client", "wrong").is_err());
     }
+    let (priv_521, pub_521) = generate_jwk_keypair("ES512").unwrap();
+    let ec_keys = Jwks {
+        keys: vec![serde_json::to_value(&pub_521).unwrap()],
+    };
+    let es512_token = sign_jws(
+        &serde_json::from_value(json!({"alg":"ES512"})).unwrap(),
+        claims.as_object().unwrap(),
+        SigningKeyMaterial::Jwk(&priv_521),
+    )
+    .unwrap();
+    assert!(oidc::verify_id_token(&es512_token, ec_keys.clone(), IDP, "client", "abc").is_ok());
+    assert!(oidc::verify_id_token(&es512_token, ec_keys, IDP, "client", "wrong").is_err());
 }
 
 #[tokio::test]

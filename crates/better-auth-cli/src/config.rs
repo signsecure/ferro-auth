@@ -129,6 +129,9 @@ fn fields(input: &Value) -> Result<DBFields> {
         if f["defaultNow"] == true && field.field_type == DBFieldType::Date {
             field = field.default_fn(|| chrono::Utc::now().into());
         }
+        if f["onUpdateNow"] == true && field.field_type == DBFieldType::Date {
+            field = field.on_update(|| chrono::Utc::now().into());
+        }
         if let Some(value) = f.get("defaultValue") {
             field = field.default_value(serde_json::from_value::<DbValue>(value.clone())?)
         }
@@ -161,7 +164,8 @@ fn apply_model(model: &mut ModelOptions, v: &Value) -> Result<()> {
     model.additional_fields = fields(&v["additionalFields"])?;
     Ok(())
 }
-// The bundled schemas use exactly the same field and index format as auth.json.
+// The bundled schemas use the same field and index format as auth.json. Tables
+// and fields that depend on a plugin option also have a `when` condition.
 fn builtin_schema(id: &str) -> Result<&'static Value> {
     static BUILTINS: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| {
         serde_json::from_str(include_str!("plugin_schemas.json")).expect("valid built-in schemas")
@@ -172,17 +176,72 @@ fn builtin_schema(id: &str) -> Result<&'static Value> {
         "apiKey" => "api-key",
         "deviceAuthorization" => "device-authorization",
         "oauthProvider" => "oauth-provider",
+        "oauthDeviceAuthorization" => "oauth-device-authorization",
+        "lastLoginMethod" => "last-login-method",
         "bearer" | "magicLink" | "magic-link" | "emailOTP" | "email-otp" | "oneTap" | "one-tap"
         | "multiSession" | "multi-session" | "openAPI" | "open-api" | "customSession"
         | "custom-session" | "haveIBeenPwned" | "have-i-been-pwned" | "captcha"
-        | "genericOAuth" | "generic-oauth" | "lastLoginMethod" | "last-login-method"
-        | "oauthProxy" | "oauth-proxy" | "oneTimeToken" | "one-time-token" | "siwe" | "i18n"
-        | "cimd" | "mcp" => return Ok(&Value::Null),
+        | "genericOAuth" | "generic-oauth" | "oauthProxy" | "oauth-proxy" | "oneTimeToken"
+        | "one-time-token" | "i18n" | "cimd" | "mcp" => return Ok(&Value::Null),
         _ => id,
     };
     BUILTINS
         .get(key)
         .with_context(|| format!("unknown plugin {id}: provide schema"))
+}
+/// Reads a boolean option by its dotted path, such as `teams.enabled`.
+fn flag(id: &str, options: &Value, path: &str, default: bool) -> Result<bool> {
+    let mut value = options;
+    for key in path.split('.') {
+        if value.is_null() {
+            break;
+        }
+        ensure!(value.is_object(), "plugin {id}: invalid option {path}");
+        value = &value[key];
+    }
+    match value {
+        Value::Null => Ok(default),
+        Value::Bool(enabled) => Ok(*enabled),
+        _ => bail!("plugin {id}: option {path} must be a boolean"),
+    }
+}
+/// Drops the entries whose `when` condition the options do not meet.
+fn retain_enabled(id: &str, entries: &mut Value, options: &Value) -> Result<()> {
+    let Some(entries) = entries.as_object_mut() else {
+        return Ok(());
+    };
+    let mut disabled = vec![];
+    for (name, entry) in entries.iter() {
+        if let Some(path) = entry["when"]["option"].as_str()
+            && !flag(id, options, path, entry["when"]["default"] == true)?
+        {
+            disabled.push(name.clone());
+        }
+    }
+    entries.retain(|name, _| !disabled.contains(name));
+    Ok(())
+}
+/// The bundled schema of a plugin with the given options.
+fn configured_schema(id: &str, options: &Value) -> Result<Value> {
+    let mut schema = builtin_schema(id)?.clone();
+    retain_enabled(id, &mut schema, options)?;
+    for table in schema
+        .as_object_mut()
+        .into_iter()
+        .flat_map(|t| t.values_mut())
+    {
+        retain_enabled(id, &mut table["fields"], options)?;
+    }
+    if let Some(name) = options.get("twoFactorTable")
+        && let Some(table) = schema.get_mut("twoFactor")
+    {
+        ensure!(
+            name.is_string(),
+            "plugin {id}: option twoFactorTable must be a string"
+        );
+        table["modelName"] = name.clone();
+    }
+    Ok(schema)
 }
 fn plugin(v: &Value) -> Result<ConfigPlugin> {
     let id: String = v
@@ -191,19 +250,22 @@ fn plugin(v: &Value) -> Result<ConfigPlugin> {
         .context("missing plugin id")?
         .into();
     let mut schema = IndexMap::new();
-    let mut merged;
     let definition = match v.get("schema") {
         Some(custom) => {
             ensure!(custom.is_object(), "plugin {id} schema must be an object");
             if id == "admin" {
-                merged = builtin_schema(&id)?.clone();
+                let mut merged = builtin_schema(&id)?.clone();
                 merge(&mut merged, custom.clone());
-                &merged
+                merged
             } else {
-                custom
+                custom.clone()
             }
         }
-        None => builtin_schema(&id)?,
+        None => {
+            // A plugin given only by its id has no options.
+            let options = if v.is_object() { v } else { &Value::Null };
+            configured_schema(&id, options)?
+        }
     };
     if let Some(tables) = definition.as_object() {
         for (name, t) in tables {

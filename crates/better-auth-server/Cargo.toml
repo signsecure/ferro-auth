@@ -28,7 +28,6 @@ better-auth-api-key.workspace = true
 better-auth-passkey.workspace = true
 better-auth-stripe.workspace = true
 tokio.workspace = true
-async-trait.workspace = true
 axum.workspace = true
 http.workspace = true
 serde.workspace = true

@@ -75,6 +75,8 @@ mod migrate_cli;
 mod package_info;
 #[path = "cases/plugin.rs"]
 mod plugin;
+#[path = "cases/schema_parity.rs"]
+mod schema_parity;
 #[path = "cases/secret.rs"]
 mod secret;
 #[path = "cases/upgrade.rs"]

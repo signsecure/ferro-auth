@@ -258,12 +258,15 @@ fn builtin_plugin_tables_and_aliases() {
         ("deviceAuthorization", "deviceCode", "deviceCode"),
         ("device-authorization", "deviceCode", "userCode"),
         ("sso", "ssoProvider", "providerId"),
-        ("scim", "scimUser", "userName"),
-        ("scim", "scimGroup", "displayName"),
+        ("scim", "scimUser", "linkKey"),
+        ("scim", "scimGroup", "nameKey"),
         ("oauthProvider", "oauthClient", "redirectUris"),
         ("oauth-provider", "oauthAccessToken", "clientId"),
         ("stripe", "user", "stripeCustomerId"),
         ("stripe", "subscription", "plan"),
+        ("stripe", "stripeWebhookEvent", "eventId"),
+        ("siwe", "walletAddress", "address"),
+        ("oauthDeviceAuthorization", "deviceCode", "resources"),
     ] {
         let c = parse_config(&json!({"plugins":[name]})).unwrap();
         let schema = c.auth.plugins[0].schema().unwrap();
@@ -276,7 +279,7 @@ fn builtin_plugin_tables_and_aliases() {
 }
 #[test]
 fn schemaless_and_unknown_plugins() {
-    let c=parse_config(&json!({"plugins":["bearer","magicLink","emailOTP","oneTap","multiSession","openAPI","customSession","haveIBeenPwned","captcha","genericOAuth","lastLoginMethod","oauthProxy","oneTimeToken","siwe","i18n","cimd","mcp",{"id":"extension","schema":{}}]})).unwrap();
+    let c=parse_config(&json!({"plugins":["bearer","magicLink","emailOTP","oneTap","multiSession","openAPI","customSession","haveIBeenPwned","captcha","genericOAuth","lastLoginMethod","oauthProxy","oneTimeToken","i18n","cimd","mcp",{"id":"extension","schema":{}}]})).unwrap();
     assert!(
         c.auth
             .plugins
@@ -287,6 +290,57 @@ fn schemaless_and_unknown_plugins() {
         .err()
         .unwrap();
     assert_eq!(err.to_string(), "unknown plugin misspelled: provide schema");
+}
+#[test]
+fn plugin_options_select_tables_and_fields() {
+    let schema = |plugin: Value| {
+        let c = parse_config(&json!({"plugins":[plugin]})).unwrap();
+        c.auth.plugins[0].schema().unwrap()
+    };
+    for enabled in [true, false] {
+        let org = schema(json!({"id":"organization","teams":{"enabled":enabled}}));
+        assert_eq!(org.contains_key("team"), enabled);
+        assert_eq!(org.contains_key("teamMember"), enabled);
+        assert_eq!(org["session"].fields.contains_key("activeTeamId"), enabled);
+        assert_eq!(org["invitation"].fields.contains_key("teamId"), enabled);
+        assert!(!org.contains_key("organizationRole"));
+
+        let org = schema(json!({"id":"organization","dynamicAccessControl":{"enabled":enabled}}));
+        assert_eq!(org.contains_key("organizationRole"), enabled);
+        assert!(!org.contains_key("team"));
+
+        for id in ["last-login-method", "lastLoginMethod"] {
+            let login = schema(json!({"id":id,"storeInDatabase":enabled}));
+            assert_eq!(login.contains_key("user"), enabled);
+        }
+
+        let stripe = schema(json!({"id":"stripe","organization":{"enabled":enabled}}));
+        assert_eq!(stripe.contains_key("organization"), enabled);
+        assert!(stripe.contains_key("subscription"));
+        let stripe = schema(json!({"id":"stripe","subscription":{"enabled":enabled}}));
+        assert_eq!(stripe.contains_key("subscription"), enabled);
+
+        let username = schema(json!({"id":"username","displayUsername":enabled}));
+        assert_eq!(
+            username["user"].fields.contains_key("displayUsername"),
+            enabled
+        );
+    }
+    let two_factor = schema(json!({"id":"two-factor","twoFactorTable":"mfa"}));
+    assert_eq!(two_factor["twoFactor"].model_name.as_deref(), Some("mfa"));
+}
+#[test]
+fn malformed_plugin_options_are_errors() {
+    for plugin in [
+        json!({"id":"organization","teams":true}),
+        json!({"id":"organization","teams":{"enabled":"yes"}}),
+        json!({"id":"last-login-method","storeInDatabase":1}),
+        json!({"id":"two-factor","twoFactorTable":false}),
+    ] {
+        let id = plugin["id"].as_str().unwrap().to_owned();
+        let err = parse_config(&json!({"plugins":[plugin]})).err().unwrap();
+        assert!(err.to_string().contains(&id), "{err}");
+    }
 }
 #[test]
 fn storage_controls_tables_and_typos_are_errors() {

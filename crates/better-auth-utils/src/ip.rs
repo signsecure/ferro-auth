@@ -2,10 +2,18 @@
 //!
 //! Ported from `packages/core/src/utils/ip.ts`.
 
-use std::net::{Ipv4Addr, Ipv6Addr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::str::FromStr;
 
 use http::HeaderMap;
+
+/// The peer socket IP address attached to an [`http::Request`]'s extensions
+/// (for example from Axum's `ConnectInfo<SocketAddr>`).
+///
+/// When present, forwarded IP headers such as `X-Forwarded-For` are only trusted
+/// if this peer address matches `trusted_proxies`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PeerAddr(pub IpAddr);
 
 const LOCALHOST_IP: &str = "127.0.0.1";
 const DEFAULT_IP_HEADERS: &[&str] = &["x-forwarded-for"];
@@ -317,8 +325,89 @@ pub fn get_ip(headers: &HeaderMap, options: &IpAddressOptions) -> Option<String>
     None
 }
 
+/// Resolves the client IP using the peer address when available so untrusted
+/// callers cannot spoof `X-Forwarded-For`.
+///
+/// When `peer` is `Some`, forwarded headers are inspected only if `peer` belongs
+/// to `options.trusted_proxies`; otherwise the normalized peer IP is returned.
+/// When `peer` is `None`, falls back to [`get_ip`].
+pub fn resolve_request_ip(
+    peer: Option<IpAddr>,
+    headers: &HeaderMap,
+    options: &IpAddressOptions,
+) -> Option<String> {
+    if options.disable_ip_tracking {
+        return None;
+    }
+    let Some(peer) = peer else {
+        return get_ip(headers, options);
+    };
+    let peer_str = peer.to_string();
+    let proxies = GetIpHeaderOptions {
+        ipv6_subnet: options.ipv6_subnet,
+        trusted_proxies: options.trusted_proxies.clone(),
+    };
+    // Trusted proxies are stripped out of a forwarded chain; a single-element
+    // chain returns `None` iff the peer itself is trusted.
+    let is_trusted = get_ip_from_header(&peer_str, &proxies).is_none();
+    let forwarded = is_trusted.then(|| {
+        let forwarded_opts = IpAddressOptions {
+            disable_ip_tracking: false,
+            ip_address_headers: options.ip_address_headers.clone(),
+            ipv6_subnet: options.ipv6_subnet,
+            trusted_proxies: proxies.trusted_proxies,
+            dev_or_test_fallback: false,
+        };
+        get_ip(headers, &forwarded_opts)
+    });
+    forwarded.flatten().or_else(|| {
+        Some(normalize_ip(
+            &peer_str,
+            NormalizeIpOptions {
+                ipv6_subnet: options.ipv6_subnet,
+            },
+        ))
+    })
+}
+
 /// Creates a rate limit key from an IP and request path using `|` as a separator
 /// to prevent collision attacks.
 pub fn create_rate_limit_key(ip: &str, path: &str) -> String {
     format!("{ip}|{path}")
+}
+
+#[cfg(test)]
+mod peer_tests {
+    use super::*;
+    use http::HeaderValue;
+
+    #[test]
+    fn resolve_request_ip_ignores_spoofed_header_from_untrusted_peer() {
+        let mut headers = HeaderMap::new();
+        headers.insert("x-forwarded-for", HeaderValue::from_static("198.51.100.9"));
+        let peer: IpAddr = "203.0.113.7".parse().unwrap();
+        let resolved = resolve_request_ip(Some(peer), &headers, &IpAddressOptions::default());
+        assert_eq!(resolved.as_deref(), Some("203.0.113.7"));
+    }
+
+    #[test]
+    fn resolve_request_ip_trusts_forwarded_header_from_trusted_proxy() {
+        let mut headers = HeaderMap::new();
+        headers.insert("x-forwarded-for", HeaderValue::from_static("198.51.100.9"));
+        let peer: IpAddr = "10.0.0.1".parse().unwrap();
+        let opts = IpAddressOptions {
+            trusted_proxies: vec!["10.0.0.0/8".to_owned()],
+            ..Default::default()
+        };
+        let resolved = resolve_request_ip(Some(peer), &headers, &opts);
+        assert_eq!(resolved.as_deref(), Some("198.51.100.9"));
+    }
+
+    #[test]
+    fn resolve_request_ip_returns_peer_when_no_headers_present() {
+        let headers = HeaderMap::new();
+        let peer: IpAddr = "203.0.113.42".parse().unwrap();
+        let resolved = resolve_request_ip(Some(peer), &headers, &IpAddressOptions::default());
+        assert_eq!(resolved.as_deref(), Some("203.0.113.42"));
+    }
 }

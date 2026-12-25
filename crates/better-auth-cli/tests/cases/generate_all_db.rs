@@ -34,7 +34,44 @@ fn normalize_prisma(code: &str) -> Vec<String> {
     }
     lines
 }
-fn snapshot(config: Value, expected: &str) {
+// The upstream snapshots pin upstream columns: Rust adds `twoFactor.lastTotpStep` and makes `passkey.credentialID` unique.
+fn upstream_plugin(plugin: &mut Value) {
+    let schema = match plugin.as_str() {
+        Some("two-factor") => json!({
+            "user":{"fields":{
+                "twoFactorEnabled":{"type":"boolean","required":false,"defaultValue":false}
+            }},
+            "twoFactor":{"fields":{
+                "secret":{"type":"string","index":true},
+                "backupCodes":"string",
+                "userId":{"type":"string","index":true,"references":{"model":"user","field":"id"}},
+                "verified":{"type":"boolean","required":false,"defaultValue":true},
+                "failedVerificationCount":{"type":"number","required":false,"defaultValue":0},
+                "lockedUntil":{"type":"date","required":false}
+            }}
+        }),
+        Some("passkey") => json!({
+            "passkey":{"fields":{
+                "name":{"type":"string","required":false},
+                "publicKey":"string",
+                "userId":{"type":"string","index":true,"references":{"model":"user","field":"id"}},
+                "credentialID":{"type":"string","index":true},
+                "counter":"number",
+                "deviceType":"string",
+                "backedUp":"boolean",
+                "transports":{"type":"string","required":false},
+                "createdAt":{"type":"date","required":false},
+                "aaguid":{"type":"string","required":false}
+            }}
+        }),
+        _ => return,
+    };
+    *plugin = json!({"id":plugin,"schema":schema});
+}
+fn snapshot(mut config: Value, expected: &str) {
+    if let Some(plugins) = config.get_mut("plugins").and_then(Value::as_array_mut) {
+        plugins.iter_mut().for_each(upstream_plugin);
+    }
     let c = parse_config(&config).unwrap();
     let generated = generate_schema(&c.auth, &c.generator, "").unwrap();
     if c.generator.adapter == Adapter::Prisma {

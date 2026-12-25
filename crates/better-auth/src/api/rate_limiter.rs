@@ -1,6 +1,5 @@
 //! Limits how often a client may call an endpoint.
 
-use std::net::IpAddr;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -15,10 +14,7 @@ use better_auth_core::types::{
     AuthContext, AuthRequest, AuthResponse, CustomRateLimitRule, RateLimitDecision, RateLimitRule,
     RateLimitStorage, RateLimitStorageKind,
 };
-use better_auth_utils::ip::{
-    GetIpHeaderOptions, IpAddressOptions, NormalizeIpOptions, get_ip, get_ip_from_header,
-    normalize_ip,
-};
+use better_auth_utils::ip::{IpAddressOptions, get_ip};
 use better_auth_utils::{create_rate_limit_key, wildcard_match};
 use chrono::Utc;
 use http::header::CONTENT_TYPE;
@@ -314,8 +310,7 @@ fn get_storage(
 /// let peer = PeerAddr([203, 0, 113, 7].into());
 /// request.extensions_mut().insert(peer);
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PeerAddr(pub IpAddr);
+pub use better_auth_utils::PeerAddr;
 
 /// The address of the client that sent a request.
 ///
@@ -325,34 +320,17 @@ pub struct PeerAddr(pub IpAddr);
 /// since anyone else can make them up. Without one, this is the same as
 /// [`get_client_ip`].
 pub fn get_request_ip(context: &AuthContext, request: &AuthRequest) -> Option<String> {
-    let Some(PeerAddr(peer)) = request.extensions().get() else {
-        return get_client_ip(context, request.headers());
-    };
+    let peer = request.extensions().get::<PeerAddr>().map(|p| p.0);
     let options = &context.options.advanced.ip_address;
-    if options.disable_ip_tracking == Some(true) {
-        return None;
-    }
-    let peer = peer.to_string();
-    let proxies = GetIpHeaderOptions {
+    let env = env_of(context);
+    let ip_opts = IpAddressOptions {
+        disable_ip_tracking: options.disable_ip_tracking == Some(true),
+        ip_address_headers: options.ip_address_headers.clone(),
         ipv6_subnet: options.ipv6_subnet,
         trusted_proxies: options.trusted_proxies.clone().unwrap_or_default(),
+        dev_or_test_fallback: env.is_development() || env.node_env() == "test",
     };
-    // Trusted proxies are left out of a chain, here one of a single address.
-    let is_trusted = get_ip_from_header(&peer, &proxies).is_none();
-    let forwarded = is_trusted.then(|| {
-        let options = IpAddressOptions {
-            disable_ip_tracking: false,
-            ip_address_headers: options.ip_address_headers.clone(),
-            ipv6_subnet: options.ipv6_subnet,
-            trusted_proxies: proxies.trusted_proxies,
-            dev_or_test_fallback: false,
-        };
-        get_ip(request.headers(), &options)
-    });
-    forwarded.flatten().or_else(|| {
-        let ipv6_subnet = options.ipv6_subnet;
-        Some(normalize_ip(&peer, NormalizeIpOptions { ipv6_subnet }))
-    })
+    better_auth_utils::resolve_request_ip(peer, request.headers(), &ip_opts)
 }
 
 /// The address of the client, as far as the configured headers tell it.

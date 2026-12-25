@@ -661,10 +661,16 @@ impl InternalAdapter for InternalAdapterImpl {
         };
         let context = try_current_endpoint_context();
         let headers = context.as_ref().map(|c| &c.headers);
+        let peer = context
+            .as_ref()
+            .and_then(|c| c.request.as_ref())
+            .and_then(|r| r.extensions().get::<better_auth_utils::PeerAddr>())
+            .map(|p| p.0);
         let ip = &self.options.advanced.ip_address;
         let addr = headers
             .and_then(|h| {
-                better_auth_utils::get_ip(
+                better_auth_utils::resolve_request_ip(
+                    peer,
                     h,
                     &better_auth_utils::IpAddressOptions {
                         disable_ip_tracking: ip.disable_ip_tracking.unwrap_or(false),

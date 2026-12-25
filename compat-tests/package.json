@@ -1,0 +1,9 @@
+{
+  "name": "better-auth-rust-compat-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "test:helpers": "bun test tests/helpers.test.ts"
+  }
+}
