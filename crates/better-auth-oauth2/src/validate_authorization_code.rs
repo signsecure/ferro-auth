@@ -207,6 +207,7 @@ pub async fn validate_token_with_cache(
                 max_token_age: None,
                 typ: None,
                 current_time_seconds: opts.current_time_seconds,
+                ignore_time_claims: false,
             },
             allow_stale_jwks: false,
             cache,

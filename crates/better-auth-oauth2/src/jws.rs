@@ -295,6 +295,8 @@ pub struct JwtVerifyOptions {
     pub typ: Option<String>,
     /// Override current UNIX timestamp (seconds) for deterministic testing.
     pub current_time_seconds: Option<i64>,
+    /// When `true`, skips `exp`, `nbf`, and `max_token_age` checks (e.g. OIDC `id_token_hint`).
+    pub ignore_time_claims: bool,
 }
 
 /// Result of a successful JWS/JWT verification.
@@ -521,9 +523,38 @@ pub fn generate_jwk_keypair(alg: &str) -> Result<(Jwk, Jwk), OAuth2Error> {
             };
             Ok((private_jwk, public_jwk))
         }
-        "ES512" => Err(OAuth2Error::Unsupported(
-            "ES512 is not supported in this build (p521 curve not enabled)".to_string(),
-        )),
+        "ES512" => {
+            let signing_key = p521::ecdsa::SigningKey::random(&mut OsRng);
+            let verifying_key = p521::ecdsa::VerifyingKey::from(&signing_key);
+            let point = verifying_key.to_encoded_point(false);
+            let x = URL_SAFE_NO_PAD.encode(
+                point
+                    .x()
+                    .ok_or_else(|| OAuth2Error::Crypto("missing x".into()))?,
+            );
+            let y = URL_SAFE_NO_PAD.encode(
+                point
+                    .y()
+                    .ok_or_else(|| OAuth2Error::Crypto("missing y".into()))?,
+            );
+            let d = URL_SAFE_NO_PAD.encode(signing_key.to_bytes());
+            let private_jwk = Jwk {
+                kty: "EC".to_string(),
+                crv: Some("P-521".to_string()),
+                x: Some(x.clone()),
+                y: Some(y.clone()),
+                d: Some(d),
+                ..Default::default()
+            };
+            let public_jwk = Jwk {
+                kty: "EC".to_string(),
+                crv: Some("P-521".to_string()),
+                x: Some(x),
+                y: Some(y),
+                ..Default::default()
+            };
+            Ok((private_jwk, public_jwk))
+        }
         other => Err(OAuth2Error::Crypto(format!(
             "Unsupported keygen algorithm: {other}"
         ))),
@@ -629,6 +660,34 @@ fn p384_verifying_from_jwk(jwk: &Jwk) -> Result<p384::ecdsa::VerifyingKey, OAuth
         .map_err(|e| OAuth2Error::Crypto(format!("Invalid P-384 point: {e}")))?;
     p384::ecdsa::VerifyingKey::from_encoded_point(&point)
         .map_err(|e| OAuth2Error::Crypto(format!("Point not on P-384 curve: {e}")))
+}
+
+fn p521_signing_from_jwk(jwk: &Jwk) -> Result<p521::ecdsa::SigningKey, OAuth2Error> {
+    if jwk.kty != "EC" || jwk.crv.as_deref() != Some("P-521") {
+        return Err(OAuth2Error::Crypto("Expected EC P-521 key".into()));
+    }
+    let d = decode_b64_field(jwk.d.as_deref(), "d")?;
+    p521::ecdsa::SigningKey::from_slice(&d)
+        .map_err(|e| OAuth2Error::Crypto(format!("Invalid P-521 private JWK: {e}")))
+}
+
+fn p521_verifying_from_jwk(jwk: &Jwk) -> Result<p521::ecdsa::VerifyingKey, OAuth2Error> {
+    if jwk.kty != "EC" || jwk.crv.as_deref() != Some("P-521") {
+        return Err(OAuth2Error::Crypto("Expected EC P-521 key".into()));
+    }
+    let x = decode_b64_field(jwk.x.as_deref(), "x")?;
+    let y = decode_b64_field(jwk.y.as_deref(), "y")?;
+    if x.len() != 66 || y.len() != 66 {
+        return Err(OAuth2Error::Crypto(
+            "Invalid P-521 coordinate length".into(),
+        ));
+    }
+    let mut uncompressed = Vec::with_capacity(133);
+    uncompressed.push(0x04);
+    uncompressed.extend_from_slice(&x);
+    uncompressed.extend_from_slice(&y);
+    p521::ecdsa::VerifyingKey::from_sec1_bytes(&uncompressed)
+        .map_err(|e| OAuth2Error::Crypto(format!("Point not on P-521 curve: {e}")))
 }
 
 fn ed25519_signing_from_jwk(jwk: &Jwk) -> Result<ed25519_dalek::SigningKey, OAuth2Error> {
@@ -754,9 +813,21 @@ fn sign_bytes(
             let sig: p384::ecdsa::Signature = sk.sign(signing_input);
             Ok(sig.to_bytes().to_vec())
         }
-        "ES512" => Err(OAuth2Error::Unsupported(
-            "ES512 is not supported in this build (p521 curve not enabled)".to_string(),
-        )),
+        "ES512" => {
+            use p521::pkcs8::DecodePrivateKey;
+            let sk = match key {
+                SigningKeyMaterial::Jwk(jwk) => p521_signing_from_jwk(jwk)?,
+                SigningKeyMaterial::Pkcs8Pem(pem) => {
+                    let secret = p521::SecretKey::from_pkcs8_pem(pem).map_err(|e| {
+                        OAuth2Error::Crypto(format!("Invalid P-521 PKCS8 PEM: {e}"))
+                    })?;
+                    p521::ecdsa::SigningKey::from_slice(&secret.to_bytes())
+                        .map_err(|e| OAuth2Error::Crypto(format!("Invalid P-521 key: {e}")))?
+                }
+            };
+            let sig: p521::ecdsa::Signature = sk.sign(signing_input);
+            Ok(sig.to_bytes().to_vec())
+        }
         "EdDSA" => {
             use ed25519_dalek::pkcs8::DecodePrivateKey;
             let sk = match key {
@@ -850,6 +921,7 @@ pub fn jwk_compatible_with_alg(jwk: &Jwk, alg: &str) -> bool {
         "RS256" | "RS384" | "RS512" | "PS256" | "PS384" | "PS512" => jwk.kty == "RSA",
         "ES256" => jwk.kty == "EC" && jwk.crv.as_deref() == Some("P-256"),
         "ES384" => jwk.kty == "EC" && jwk.crv.as_deref() == Some("P-384"),
+        "ES512" => jwk.kty == "EC" && jwk.crv.as_deref() == Some("P-521"),
         "EdDSA" => jwk.kty == "OKP" && jwk.crv.as_deref() == Some("Ed25519"),
         "HS256" | "HS384" | "HS512" => jwk.kty == "oct",
         _ => false,
@@ -929,6 +1001,13 @@ pub fn verify_signature_with_jwk(
         "ES384" => {
             let vk = p384_verifying_from_jwk(jwk)?;
             let sig = p384::ecdsa::Signature::from_slice(signature)
+                .map_err(|_| OAuth2Error::Jose(JoseError::JwsSignatureVerificationFailed))?;
+            vk.verify(signing_input, &sig)
+                .map_err(|_| OAuth2Error::Jose(JoseError::JwsSignatureVerificationFailed))
+        }
+        "ES512" => {
+            let vk = p521_verifying_from_jwk(jwk)?;
+            let sig = p521::ecdsa::Signature::from_slice(signature)
                 .map_err(|_| OAuth2Error::Jose(JoseError::JwsSignatureVerificationFailed))?;
             vk.verify(signing_input, &sig)
                 .map_err(|_| OAuth2Error::Jose(JoseError::JwsSignatureVerificationFailed))
@@ -1054,7 +1133,9 @@ pub fn verify_jwt_claims(
     }
 
     // Expiration (`exp`) check
-    if let Some(exp_val) = payload.get("exp") {
+    if !options.ignore_time_claims
+        && let Some(exp_val) = payload.get("exp")
+    {
         let exp = parse_numeric_date(exp_val).ok_or_else(|| {
             OAuth2Error::Jose(JoseError::JwtClaimValidationFailed {
                 claim: "exp".to_string(),
@@ -1073,7 +1154,9 @@ pub fn verify_jwt_claims(
     }
 
     // Not-before (`nbf`) check
-    if let Some(nbf_val) = payload.get("nbf") {
+    if !options.ignore_time_claims
+        && let Some(nbf_val) = payload.get("nbf")
+    {
         let nbf = parse_numeric_date(nbf_val).ok_or_else(|| {
             OAuth2Error::Jose(JoseError::JwtClaimValidationFailed {
                 claim: "nbf".to_string(),
@@ -1106,7 +1189,9 @@ pub fn verify_jwt_claims(
     };
 
     // `max_token_age` + `iat` check (matching jose behavior)
-    if let Some(ref max_age) = options.max_token_age {
+    if !options.ignore_time_claims
+        && let Some(ref max_age) = options.max_token_age
+    {
         let max_age_secs = max_age.to_seconds()?;
         let iat = parsed_iat.ok_or_else(|| {
             OAuth2Error::Jose(JoseError::JwtClaimValidationFailed {

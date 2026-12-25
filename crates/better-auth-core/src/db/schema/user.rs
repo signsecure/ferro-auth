@@ -6,6 +6,10 @@ use serde_json::Value;
 use super::serde_helpers::{date, lowercase};
 use crate::utils::redact::{names, redacted_debug};
 
+fn null_as_empty<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    Ok(Option::<String>::deserialize(d)?.unwrap_or_default())
+}
+
 /// A user of the application.
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -25,6 +29,7 @@ pub struct User {
     #[serde(default)]
     pub email_verified: bool,
     /// The display name.
+    #[serde(default, deserialize_with = "null_as_empty")]
     pub name: String,
     /// The URL of the profile picture.
     #[serde(default)]

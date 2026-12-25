@@ -81,6 +81,32 @@ impl CimdService {
     pub async fn client_jwks_refresh(&self, doc: &CimdMetadata) -> Result<Jwks> {
         self.resolve_keys(doc, true).await
     }
+    /// Fetch a discovered client's JWKS directly through the hardened CIMD transport
+    /// without consulting or mutating `CimdService`'s internal key cache or cooldown state.
+    pub async fn fetch_client_jwks_raw(&self, doc: &CimdMetadata) -> Result<Jwks> {
+        if doc.token_endpoint_auth_method != "private_key_jwt"
+            || doc.jwks.is_some() == doc.jwks_uri.is_some()
+        {
+            return Err(CimdError::Invalid(
+                "expected private_key_jwt and exactly one key source".into(),
+            ));
+        }
+        if let Some(set) = &doc.jwks {
+            return public_set(set.clone());
+        }
+        let uri = doc.jwks_uri.as_deref().unwrap();
+        let url = Url::parse(uri).map_err(|_| CimdError::Invalid("invalid jwks_uri".into()))?;
+        let o = &self.options;
+        if !o.local_test_url(&url)
+            && (!better_auth_utils::host::is_public_routable_host(
+                url.host_str().unwrap_or_default(),
+            ) || url.scheme() != "https")
+        {
+            return Err(CimdError::Invalid("unsafe jwks_uri".into()));
+        }
+        o.check_jwks_uri(doc)?;
+        fetch_keys(&url, o).await
+    }
     async fn resolve_keys(&self, doc: &CimdMetadata, force: bool) -> Result<Jwks> {
         if doc.token_endpoint_auth_method != "private_key_jwt"
             || doc.jwks.is_some() == doc.jwks_uri.is_some()

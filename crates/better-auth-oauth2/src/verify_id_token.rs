@@ -42,6 +42,7 @@ pub fn get_id_token_verify_options(
         clock_tolerance: Some(ID_TOKEN_CLOCK_TOLERANCE_SECONDS),
         typ: None,
         current_time_seconds: None,
+        ignore_time_claims: false,
     }
 }
 

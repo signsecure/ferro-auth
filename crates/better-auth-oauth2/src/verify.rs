@@ -712,6 +712,7 @@ impl AccessTokenJwtVerifyOptions {
             max_token_age: self.max_token_age.clone(),
             typ: self.typ.clone(),
             current_time_seconds: self.current_time_seconds,
+            ignore_time_claims: false,
         })
     }
 }

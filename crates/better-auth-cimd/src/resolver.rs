@@ -122,6 +122,10 @@ impl CimdService {
             state: Default::default(),
         })
     }
+    /// The options of the service.
+    pub fn options(&self) -> &CimdOptions {
+        &self.options
+    }
     fn can_serve(&self, e: &Entry, t: u64) -> bool {
         self.options
             .metadata_stale_if_error

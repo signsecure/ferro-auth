@@ -15,9 +15,8 @@ use crate::jws::{Jwk, JwtHeader, SigningKeyMaterial, sign_jws};
 use crate::oauth_provider::BoxFuture;
 
 /// Asymmetric signing algorithms compatible with `private_key_jwt` (RFC 7523).
-/// (`ES512` will be added once `p521` is linked in the workspace.)
 pub const PRIVATE_KEY_JWT_SIGNING_ALGORITHMS: &[&str] = &[
-    "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "EdDSA",
+    "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA",
 ];
 
 /// RFC 7523 `client_assertion_type` value for JWT bearer client assertions.

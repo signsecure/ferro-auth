@@ -576,26 +576,42 @@ fn jws_security_regressions_crit_rsa_bits_hmac_jwks_skip_bad_jwk_key_ops_iat_ove
     assert!(!priv_debug.contains(priv_ec.d.as_deref().unwrap()));
     assert!(priv_debug.contains("[REDACTED]"));
 
-    // M2: ES512 cleanly returns Unsupported (does not panic), is omitted from advertised lists,
-    // and is rejected by client assertion getter construction
-    assert!(matches!(
-        generate_jwk_keypair("ES512").unwrap_err(),
-        OAuth2Error::Unsupported(_)
-    ));
-    assert!(!better_auth_oauth2::dpop::DPOP_SIGNING_ALGORITHMS.contains(&"ES512"));
+    // ES512 (P-521) keygen, signing, and verification round-trip
+    let (priv_521, pub_521) = generate_jwk_keypair("ES512").unwrap();
+    let es512_token = sign_jws(
+        &JwtHeader {
+            alg: Some("ES512".to_string()),
+            ..Default::default()
+        },
+        json!({ "sub": "p521-user", "exp": 2_000_000_000 })
+            .as_object()
+            .unwrap(),
+        SigningKeyMaterial::Jwk(&priv_521),
+    )
+    .unwrap();
+    let verified_521 = verify_jws_with_jwk(
+        &es512_token,
+        &pub_521,
+        &JwtVerifyOptions {
+            algorithms: Some(vec!["ES512".to_string()]),
+            current_time_seconds: Some(1_900_000_000),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(verified_521.payload["sub"], "p521-user");
     assert!(
-        !better_auth_oauth2::client_assertion::PRIVATE_KEY_JWT_SIGNING_ALGORITHMS
-            .contains(&"ES512")
+        better_auth_oauth2::client_assertion::PRIVATE_KEY_JWT_SIGNING_ALGORITHMS.contains(&"ES512")
     );
+    // Mismatched P-256 key with ES512 algorithm is rejected at signing time
     assert!(
-        better_auth_oauth2::client_assertion::create_private_key_jwt_client_assertion_getter(
-            better_auth_oauth2::client_assertion::PrivateKeyJwtClientAssertionGetterOptions {
-                private_key_jwk: Some(priv_ec.clone()),
-                private_key_pem: None,
-                kid: None,
-                algorithm: Some("ES512".to_string()),
-                expires_in: None,
-            }
+        sign_jws(
+            &JwtHeader {
+                alg: Some("ES512".to_string()),
+                ..Default::default()
+            },
+            json!({ "sub": "mismatch" }).as_object().unwrap(),
+            SigningKeyMaterial::Jwk(&priv_ec),
         )
         .is_err()
     );
