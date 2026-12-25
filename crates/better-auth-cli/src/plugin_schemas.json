@@ -1,0 +1,450 @@
+{
+  "admin": {
+    "user": {
+      "fields": {
+        "role": { "type": "string", "required": false },
+        "banned": { "type": "boolean", "defaultValue": false, "required": false },
+        "banReason": { "type": "string", "required": false },
+        "banExpires": { "type": "date", "required": false }
+      }
+    },
+    "session": {
+      "fields": {
+        "impersonatedBy": { "type": "string", "required": false }
+      }
+    }
+  },
+  "organization": {
+    "organization": {
+      "fields": {
+        "name": { "type": "string", "sortable": true },
+        "slug": { "type": "string", "unique": true, "sortable": true, "index": true },
+        "logo": { "type": "string", "required": false },
+        "createdAt": { "type": "date" },
+        "metadata": { "type": "string", "required": false }
+      }
+    },
+    "member": {
+      "fields": {
+        "organizationId": { "type": "string", "references": { "model": "organization", "field": "id" }, "index": true },
+        "userId": { "type": "string", "references": { "model": "user", "field": "id" }, "index": true },
+        "role": { "type": "string", "sortable": true, "defaultValue": "member" },
+        "createdAt": { "type": "date" }
+      }
+    },
+    "invitation": {
+      "fields": {
+        "organizationId": { "type": "string", "references": { "model": "organization", "field": "id" }, "index": true },
+        "email": { "type": "string", "sortable": true, "index": true },
+        "role": { "type": "string", "required": false, "sortable": true },
+        "status": { "type": "string", "sortable": true, "defaultValue": "pending" },
+        "expiresAt": { "type": "date" },
+        "createdAt": { "type": "date", "defaultNow": true },
+        "inviterId": { "type": "string", "references": { "model": "user", "field": "id" } }
+      }
+    },
+    "session": {
+      "fields": {
+        "activeOrganizationId": { "type": "string", "required": false }
+      }
+    }
+  },
+  "two-factor": {
+    "user": {
+      "fields": {
+        "twoFactorEnabled": { "type": "boolean", "required": false, "defaultValue": false }
+      }
+    },
+    "twoFactor": {
+      "fields": {
+        "secret": { "type": "string", "index": true },
+        "backupCodes": { "type": "string" },
+        "userId": { "type": "string", "references": { "model": "user", "field": "id" }, "index": true },
+        "verified": { "type": "boolean", "required": false, "defaultValue": true },
+        "failedVerificationCount": { "type": "number", "required": false, "defaultValue": 0 },
+        "lockedUntil": { "type": "date", "required": false }
+      }
+    }
+  },
+  "phone-number": {
+    "user": {
+      "fields": {
+        "phoneNumber": { "type": "string", "required": false, "unique": true, "sortable": true },
+        "phoneNumberVerified": { "type": "boolean", "required": false }
+      }
+    }
+  },
+  "anonymous": {
+    "user": {
+      "fields": {
+        "isAnonymous": { "type": "boolean", "required": false, "defaultValue": false }
+      }
+    }
+  },
+  "jwt": {
+    "jwks": {
+      "fields": {
+        "publicKey": { "type": "string" },
+        "privateKey": { "type": "string" },
+        "createdAt": { "type": "date" },
+        "expiresAt": { "type": "date", "required": false },
+        "alg": { "type": "string", "required": false },
+        "crv": { "type": "string", "required": false }
+      }
+    }
+  },
+  "api-key": {
+    "apikey": {
+      "fields": {
+        "configId": { "type": "string", "defaultValue": "default", "index": true },
+        "name": { "type": "string", "required": false },
+        "start": { "type": "string", "required": false },
+        "referenceId": { "type": "string", "index": true },
+        "prefix": { "type": "string", "required": false },
+        "key": { "type": "string", "index": true },
+        "refillInterval": { "type": "number", "required": false },
+        "refillAmount": { "type": "number", "required": false },
+        "lastRefillAt": { "type": "date", "required": false },
+        "enabled": { "type": "boolean", "required": false, "defaultValue": true },
+        "rateLimitEnabled": { "type": "boolean", "required": false, "defaultValue": true },
+        "rateLimitTimeWindow": { "type": "number", "required": false, "defaultValue": 86400000 },
+        "rateLimitMax": { "type": "number", "required": false, "defaultValue": 10 },
+        "requestCount": { "type": "number", "required": false, "defaultValue": 0 },
+        "remaining": { "type": "number", "required": false },
+        "lastRequest": { "type": "date", "required": false },
+        "expiresAt": { "type": "date", "required": false },
+        "createdAt": { "type": "date" },
+        "updatedAt": { "type": "date" },
+        "permissions": { "type": "string", "required": false },
+        "metadata": { "type": "string", "required": false }
+      }
+    }
+  },
+  "passkey": {
+    "passkey": {
+      "fields": {
+        "name": { "type": "string", "required": false },
+        "publicKey": { "type": "string" },
+        "userId": { "type": "string", "references": { "model": "user", "field": "id" }, "index": true },
+        "credentialID": { "type": "string", "index": true },
+        "counter": { "type": "number" },
+        "deviceType": { "type": "string" },
+        "backedUp": { "type": "boolean" },
+        "transports": { "type": "string", "required": false },
+        "createdAt": { "type": "date", "required": false },
+        "aaguid": { "type": "string", "required": false }
+      }
+    }
+  },
+  "device-authorization": {
+    "deviceCode": {
+      "fields": {
+        "deviceCode": { "type": "string" },
+        "userCode": { "type": "string" },
+        "userId": { "type": "string", "required": false },
+        "expiresAt": { "type": "date" },
+        "status": { "type": "string" },
+        "lastPolledAt": { "type": "date", "required": false },
+        "pollingInterval": { "type": "number", "required": false },
+        "clientId": { "type": "string", "required": false },
+        "scope": { "type": "string", "required": false }
+      },
+      "indexes": [
+        {
+          "fields": [
+            "deviceCode"
+          ],
+          "unique": true
+        },
+        {
+          "fields": [
+            "userCode"
+          ],
+          "unique": true
+        }
+      ]
+    }
+  },
+  "sso": {
+    "ssoProvider": {
+      "fields": {
+        "issuer": { "type": "string" },
+        "oidcConfig": { "type": "string", "required": false },
+        "samlConfig": { "type": "string", "required": false },
+        "userId": { "type": "string", "references": { "model": "user", "field": "id" } },
+        "providerId": { "type": "string", "unique": true },
+        "organizationId": { "type": "string", "required": false },
+        "domain": { "type": "string" }
+      }
+    }
+  },
+  "scim": {
+    "scimConnectionBinding": {
+      "fields": {
+        "connectionId": { "type": "string", "index": true },
+        "connectionKey": { "type": "string", "unique": true },
+        "provisioningDomainId": { "type": "string" },
+        "createdAt": { "type": "date" },
+        "decommissionedAt": { "type": "date", "required": false },
+        "decommissionStatus": { "type": "string", "defaultValue": "active" },
+        "decommissionCursorUserId": { "type": "string", "required": false },
+        "decommissionReconciledUserCount": { "type": "number", "defaultValue": 0 },
+        "decommissionBatchCount": { "type": "number", "defaultValue": 0 },
+        "decommissionRevision": { "type": "number", "defaultValue": 0 },
+        "decommissionCompletedAt": { "type": "date", "required": false },
+        "decommissionLeaseId": { "type": "string", "required": false },
+        "decommissionLeaseExpiresAt": { "type": "date", "required": false }
+      }
+    },
+    "scimIdentityTombstone": {
+      "fields": {
+        "connectionId": { "type": "string", "index": true },
+        "provisioningDomainId": { "type": "string", "index": true },
+        "externalId": { "type": "string" },
+        "externalIdKey": { "type": "string", "unique": true },
+        "userId": { "type": "string", "index": true, "references": { "model": "user", "field": "id" } },
+        "profile": { "type": "string" },
+        "deletedAt": { "type": "date" }
+      }
+    },
+    "scimSubject": {
+      "fields": {
+        "userId": { "type": "string", "unique": true, "references": { "model": "user", "field": "id" } },
+        "profileSourceId": { "type": "string", "required": false, "index": true },
+        "revision": { "type": "number" },
+        "createdAt": { "type": "date" },
+        "updatedAt": { "type": "date" }
+      }
+    },
+    "scimUser": {
+      "fields": {
+        "connectionId": { "type": "string", "index": true },
+        "provisioningDomainId": { "type": "string", "index": true },
+        "userId": { "type": "string", "index": true, "references": { "model": "user", "field": "id" } },
+        "connectionUserKey": { "type": "string", "unique": true },
+        "userName": { "type": "string" },
+        "userNameKey": { "type": "string", "unique": true },
+        "primaryEmail": { "type": "string" },
+        "workEmailValueIndex": { "type": "string" },
+        "emailValueIndex": { "type": "string" },
+        "displayName": { "type": "string" },
+        "formattedName": { "type": "string" },
+        "givenName": { "type": "string", "required": false },
+        "familyName": { "type": "string", "required": false },
+        "serializedEmails": { "type": "string" },
+        "serializedAttributes": { "type": "string", "required": false },
+        "externalId": { "type": "string", "required": false },
+        "externalIdKey": { "type": "string", "required": false, "unique": true },
+        "active": { "type": "boolean" },
+        "orderKey": { "type": "string", "unique": true },
+        "createdAt": { "type": "date" },
+        "updatedAt": { "type": "date" }
+      }
+    },
+    "scimProjectionGrant": {
+      "fields": {
+        "connectionId": { "type": "string", "index": true },
+        "provisioningDomainId": { "type": "string", "index": true },
+        "scimUserId": { "type": "string", "index": true, "references": { "model": "scimUser", "field": "id" } },
+        "userId": { "type": "string", "index": true, "references": { "model": "user", "field": "id" } },
+        "sourceKind": { "type": "string" },
+        "sourceId": { "type": "string" },
+        "sourceValue": { "type": "string", "required": false },
+        "role": { "type": "string" },
+        "grantKey": { "type": "string", "unique": true },
+        "createdAt": { "type": "date" },
+        "updatedAt": { "type": "date" }
+      }
+    },
+    "scimGroup": {
+      "fields": {
+        "connectionId": { "type": "string", "index": true },
+        "provisioningDomainId": { "type": "string", "index": true },
+        "revision": { "type": "number", "defaultValue": 0 },
+        "displayName": { "type": "string" },
+        "displayNameKey": { "type": "string", "unique": true },
+        "externalId": { "type": "string", "required": false },
+        "externalIdKey": { "type": "string", "required": false, "unique": true },
+        "orderKey": { "type": "string", "unique": true },
+        "createdAt": { "type": "date" },
+        "updatedAt": { "type": "date" }
+      }
+    },
+    "scimGroupMember": {
+      "fields": {
+        "connectionId": { "type": "string", "index": true },
+        "groupId": { "type": "string", "index": true, "references": { "model": "scimGroup", "field": "id" } },
+        "scimUserId": { "type": "string", "index": true, "references": { "model": "scimUser", "field": "id" } },
+        "membershipKey": { "type": "string", "unique": true },
+        "createdAt": { "type": "date" }
+      }
+    }
+  },
+  "oauth-provider": {
+    "oauthClient": {
+      "fields": {
+        "clientId": { "type": "string", "unique": true },
+        "clientSecret": { "type": "string", "required": false },
+        "clientDiscoveryId": { "type": "string", "required": false },
+        "disabled": { "type": "boolean", "defaultValue": false, "required": false },
+        "skipConsent": { "type": "boolean", "required": false },
+        "enableEndSession": { "type": "boolean", "required": false },
+        "subjectType": { "type": "string", "required": false },
+        "scopes": { "type": "string[]", "required": false },
+        "clientCredentialsScopes": { "type": "string[]", "required": false, "defaultValue": [] },
+        "userId": { "type": "string", "required": false, "references": { "model": "user", "field": "id" }, "index": true },
+        "createdAt": { "type": "date", "required": false },
+        "updatedAt": { "type": "date", "required": false },
+        "name": { "type": "string", "required": false },
+        "uri": { "type": "string", "required": false },
+        "icon": { "type": "string", "required": false },
+        "contacts": { "type": "string[]", "required": false },
+        "tos": { "type": "string", "required": false },
+        "policy": { "type": "string", "required": false },
+        "softwareId": { "type": "string", "required": false },
+        "softwareVersion": { "type": "string", "required": false },
+        "softwareStatement": { "type": "string", "required": false },
+        "redirectUris": { "type": "string[]" },
+        "postLogoutRedirectUris": { "type": "string[]", "required": false },
+        "backchannelLogoutUri": { "type": "string", "required": false },
+        "backchannelLogoutSessionRequired": { "type": "boolean", "required": false },
+        "tokenEndpointAuthMethod": { "type": "string", "required": false },
+        "applicationType": { "type": "string", "required": false },
+        "jwks": { "type": "string", "required": false },
+        "jwksUri": { "type": "string", "required": false },
+        "grantTypes": { "type": "string[]", "required": false },
+        "responseTypes": { "type": "string[]", "required": false },
+        "requirePKCE": { "type": "boolean", "required": false },
+        "dpopBoundAccessTokens": { "type": "boolean", "required": false, "defaultValue": false },
+        "referenceId": { "type": "string", "required": false },
+        "metadata": { "type": "json", "required": false }
+      }
+    },
+    "oauthResource": {
+      "fields": {
+        "identifier": { "type": "string", "unique": true },
+        "name": { "type": "string" },
+        "accessTokenTtl": { "type": "number", "required": false },
+        "refreshTokenTtl": { "type": "number", "required": false },
+        "signingAlgorithm": { "type": "string", "required": false },
+        "signingKeyId": { "type": "string", "required": false },
+        "allowedScopes": { "type": "string[]", "required": false },
+        "customClaims": { "type": "json", "required": false },
+        "dpopBoundAccessTokensRequired": { "type": "boolean", "required": false, "defaultValue": false },
+        "disabled": { "type": "boolean", "required": false, "defaultValue": false },
+        "createdAt": { "type": "date", "required": false },
+        "updatedAt": { "type": "date", "required": false },
+        "policyVersion": { "type": "number", "required": false, "defaultValue": 1 },
+        "metadata": { "type": "json", "required": false }
+      }
+    },
+    "oauthClientResource": {
+      "fields": {
+        "clientId": { "type": "string", "references": { "model": "oauthClient", "field": "clientId", "onDelete": "cascade" }, "index": true },
+        "resourceId": { "type": "string", "references": { "model": "oauthResource", "field": "identifier", "onDelete": "cascade" }, "index": true },
+        "metadata": { "type": "json", "required": false },
+        "createdAt": { "type": "date", "required": false }
+      },
+      "indexes": [
+        {
+          "fields": [
+            "clientId",
+            "resourceId"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    "oauthRefreshToken": {
+      "fields": {
+        "token": { "type": "string", "unique": true },
+        "clientId": { "type": "string", "references": { "model": "oauthClient", "field": "clientId" }, "index": true },
+        "sessionId": { "type": "string", "required": false, "references": { "model": "session", "field": "id", "onDelete": "set null" }, "index": true },
+        "userId": { "type": "string", "references": { "model": "user", "field": "id" }, "index": true },
+        "referenceId": { "type": "string", "required": false },
+        "authorizationCodeId": { "type": "string", "required": false, "index": true },
+        "resources": { "type": "string[]", "required": false },
+        "requestedUserInfoClaims": { "type": "string[]", "required": false },
+        "expiresAt": { "type": "date" },
+        "createdAt": { "type": "date" },
+        "revoked": { "type": "date", "required": false },
+        "rotatedAt": { "type": "date", "required": false },
+        "rotationReplayResponse": { "type": "string", "required": false },
+        "rotationReplayExpiresAt": { "type": "date", "required": false },
+        "authTime": { "type": "date", "required": false },
+        "confirmation": { "type": "json", "required": false },
+        "scopes": { "type": "string[]" }
+      }
+    },
+    "oauthAccessToken": {
+      "fields": {
+        "token": { "type": "string", "unique": true },
+        "clientId": { "type": "string", "references": { "model": "oauthClient", "field": "clientId" }, "index": true },
+        "sessionId": { "type": "string", "required": false, "references": { "model": "session", "field": "id", "onDelete": "set null" }, "index": true },
+        "userId": { "type": "string", "required": false, "references": { "model": "user", "field": "id" }, "index": true },
+        "referenceId": { "type": "string", "required": false },
+        "authorizationCodeId": { "type": "string", "required": false, "index": true },
+        "resources": { "type": "string[]", "required": false },
+        "requestedUserInfoClaims": { "type": "string[]", "required": false },
+        "refreshId": { "type": "string", "required": false, "references": { "model": "oauthRefreshToken", "field": "id" }, "index": true },
+        "expiresAt": { "type": "date" },
+        "createdAt": { "type": "date" },
+        "revoked": { "type": "date", "required": false },
+        "confirmation": { "type": "json", "required": false },
+        "scopes": { "type": "string[]" }
+      }
+    },
+    "oauthConsent": {
+      "fields": {
+        "clientId": { "type": "string", "references": { "model": "oauthClient", "field": "clientId" }, "index": true },
+        "userId": { "type": "string", "required": false, "references": { "model": "user", "field": "id" }, "index": true },
+        "referenceId": { "type": "string", "required": false },
+        "resources": { "type": "string[]", "required": false },
+        "requestedUserInfoClaims": { "type": "string[]", "required": false },
+        "scopes": { "type": "string[]" },
+        "createdAt": { "type": "date" },
+        "updatedAt": { "type": "date" }
+      }
+    },
+    "oauthClientAssertion": {
+      "fields": {
+        "expiresAt": { "type": "date" }
+      }
+    }
+  },
+  "stripe": {
+    "subscription": {
+      "fields": {
+        "plan": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "stripeCustomerId": { "type": "string", "required": false },
+        "stripeSubscriptionId": { "type": "string", "required": false },
+        "status": { "type": "string", "defaultValue": "incomplete" },
+        "periodStart": { "type": "date", "required": false },
+        "periodEnd": { "type": "date", "required": false },
+        "trialStart": { "type": "date", "required": false },
+        "trialEnd": { "type": "date", "required": false },
+        "cancelAtPeriodEnd": { "type": "boolean", "required": false, "defaultValue": false },
+        "cancelAt": { "type": "date", "required": false },
+        "canceledAt": { "type": "date", "required": false },
+        "endedAt": { "type": "date", "required": false },
+        "seats": { "type": "number", "required": false },
+        "billingInterval": { "type": "string", "required": false },
+        "stripeScheduleId": { "type": "string", "required": false }
+      }
+    },
+    "user": {
+      "fields": {
+        "stripeCustomerId": { "type": "string", "required": false }
+      }
+    }
+  },
+  "username": {
+    "user": {
+      "fields": {
+        "username": { "type": "string", "required": false, "unique": true, "sortable": true },
+        "displayUsername": { "type": "string", "required": false }
+      }
+    }
+  }
+}

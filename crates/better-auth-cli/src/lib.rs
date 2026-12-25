@@ -1,1 +1,8 @@
-//! Better Auth CLI: schema generators (SQL/Drizzle/Prisma/Kysely/SeaORM), migrations, secret generation, and project info.
+//! Better Auth schema generation, migration and project commands.
+pub mod commands;
+pub mod config;
+pub mod generators;
+pub mod scaffold;
+pub use commands::*;
+pub use config::*;
+pub use generators::*;

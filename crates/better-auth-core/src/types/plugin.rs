@@ -88,13 +88,13 @@ pub trait Plugin: Any + Send + Sync {
         Ok(RequestOutcome::Continue(request))
     }
 
-    /// Runs for every response and returns the one to send.
+    /// Runs for every response, unless an earlier plugin replaced it.
     async fn on_response(
         &self,
         response: AuthResponse,
         _context: &AuthContext,
-    ) -> Result<AuthResponse> {
-        Ok(response)
+    ) -> Result<ResponseOutcome> {
+        Ok(ResponseOutcome::Continue(response))
     }
 
     /// Hooks around endpoints of the core and other plugins.
@@ -218,6 +218,26 @@ impl fmt::Debug for RequestOutcome {
                 .field(&ResponseSummary(response))
                 .finish(),
         }
+    }
+}
+
+/// What [`Plugin::on_response`] decided.
+pub enum ResponseOutcome {
+    /// Passes this response on to the next plugin.
+    Continue(AuthResponse),
+    /// Sends this response right away. Later plugins do not see it.
+    Respond(AuthResponse),
+}
+
+impl fmt::Debug for ResponseOutcome {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (name, response) = match self {
+            Self::Continue(response) => ("Continue", response),
+            Self::Respond(response) => ("Respond", response),
+        };
+        f.debug_tuple(name)
+            .field(&ResponseSummary(response))
+            .finish()
     }
 }
 
@@ -542,6 +562,8 @@ mod tests {
             .body(SENTINEL.into())
             .unwrap();
         assert_redacted(&RequestOutcome::Respond(response.clone()));
+        assert_redacted(&ResponseOutcome::Continue(response.clone()));
+        assert_redacted(&ResponseOutcome::Respond(response.clone()));
         assert_redacted(&EndpointResponse::from(response.clone()));
         let json = serde_json::json!({ "token": SENTINEL });
         assert_redacted(&EndpointResponse::Json(json.clone()));

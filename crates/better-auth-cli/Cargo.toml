@@ -5,13 +5,22 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+reqwest.workspace = true
+hex.workspace = true
+semver = "1"
+base64.workspace = true
+rand.workspace = true
+regex.workspace = true
+heck = "0.5"
+similar = "2"
+tempfile = "3"
 better-auth-core.workspace = true
 better-auth-crypto.workspace = true
 better-auth-utils.workspace = true
 better-auth-adapters.workspace = true
 tokio.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
 indexmap.workspace = true
 chrono.workspace = true
 clap.workspace = true
@@ -19,4 +28,5 @@ anyhow.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+axum.workspace = true
 tokio = { workspace = true, features = ["test-util"] }

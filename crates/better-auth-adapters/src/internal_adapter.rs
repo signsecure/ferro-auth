@@ -28,7 +28,7 @@ pub struct InternalAdapterImpl {
     pub(crate) tokens: TokenStorage,
     pub(crate) cleanup: Arc<AtomicI64>,
     pub(crate) workerd: bool,
-    locks: Arc<Mutex<HashMap<String, Weak<Gate<()>>>>>,
+    locks: Arc<Mutex<HashMap<String, Weak<Gate<u64>>>>>,
 }
 
 #[derive(Clone, Copy)]
@@ -121,13 +121,15 @@ impl InternalAdapterImpl {
     fn output(&self) -> Result<&OutputFields> {
         self.output.as_ref().as_ref().map_err(Clone::clone)
     }
-    pub(crate) fn lock(&self, key: &str) -> Arc<Gate<()>> {
+    /// The lock of a key. Those of users count the revocations of their
+    /// sessions, see [`Self::is_live`].
+    pub(crate) fn lock(&self, key: &str) -> Arc<Gate<u64>> {
         let mut locks = self.locks.lock().unwrap();
         locks.retain(|_, v| v.strong_count() > 0);
         if let Some(gate) = locks.get(key).and_then(Weak::upgrade) {
             return gate;
         }
-        let gate = Arc::new(Gate::new(()));
+        let gate = Arc::new(Gate::new(0));
         locks.insert(key.into(), Arc::downgrade(&gate));
         gate
     }
@@ -299,19 +301,47 @@ impl InternalAdapterImpl {
             cache.delete(&key).await
         }
     }
-    async fn mirror(&self, session: Session, updating: bool) -> Result<()> {
+    /// Whether the row of a session was neither deleted nor ended.
+    async fn is_live(&self, token: &str) -> Result<bool> {
+        let mut conditions = vec![Where::eq("token", token)];
+        if self.preserve() {
+            conditions.push(Where::new("expiresAt", Operator::Gt, Utc::now()));
+        }
+        let args = FindOneArgs::new("session", conditions);
+        Ok(self.db().find_one(args).await?.is_some())
+    }
+    /// Copies a session to the secondary storage. Returns whether the session
+    /// still exists: one that was revoked while it was being updated is not
+    /// written.
+    async fn mirror(&self, session: Session, updating: bool) -> Result<bool> {
         let Some(cache) = &self.cache else {
-            return Ok(());
+            return Ok(true);
         };
         let id = &session.user_id;
         let user = self.find_user_by_id(id).await?;
         let gate = self.lock(&format!("sessions:{id}"));
-        let _guard = gate.lock().await;
+        // An expired session is removed below, whether or not it was revoked.
+        let checks_row = updating && self.sessions_db() && ttl(session.expires_at) > 0;
+        // A revocation deletes the row first, and then evicts the token and
+        // counts up under the lock. So if the row was there and the count is
+        // unchanged, the revocation is yet to evict what is written here. The
+        // lock is not held during the query, since a transaction that holds
+        // the only connection may be waiting for the lock.
+        let guard = loop {
+            let revocations = *gate.lock().await;
+            if checks_row && !self.is_live(&session.token).await? {
+                return Ok(false);
+            }
+            let guard = gate.lock().await;
+            if !checks_row || *guard == revocations {
+                break guard;
+            }
+        };
         if updating
             && (!self.sessions_db() || self.preserve())
             && cache.get(&session.token).await?.is_none()
         {
-            return Ok(());
+            return Ok(true);
         }
         let mut refs = self.refs(id).await?;
         refs.retain(|r| r.token != session.token);
@@ -331,10 +361,33 @@ impl InternalAdapterImpl {
                     })?,
                     Some(seconds),
                 )
-                .await
+                .await?;
         } else {
-            cache.delete(&session.token).await
+            cache.delete(&session.token).await?;
         }
+        drop(guard);
+        // Another process does not share the lock. It may have evicted the
+        // token right before it was written.
+        if checks_row && !self.is_live(&session.token).await? {
+            self.evict_from(id, &[&session.token]).await?;
+            return Ok(false);
+        }
+        Ok(true)
+    }
+    /// Removes tokens of a user from the secondary storage.
+    async fn evict_from(&self, id: &str, tokens: &[&str]) -> Result<()> {
+        let Some(cache) = &self.cache else {
+            return Ok(());
+        };
+        let gate = self.lock(&format!("sessions:{id}"));
+        let mut revocations = gate.lock().await;
+        *revocations += 1;
+        for token in tokens {
+            cache.delete(token).await?;
+        }
+        let mut refs = self.refs(id).await?;
+        refs.retain(|r| !tokens.contains(&r.token.as_str()));
+        self.set_refs(id, refs).await
     }
     async fn evict(&self, id: String, mut refs: Vec<Reference>) -> Result<()> {
         let Some(cache) = self.cache.clone() else {
@@ -346,7 +399,8 @@ impl InternalAdapterImpl {
         queue_after_transaction_hook_with_handler(
             move || async move {
                 let gate = db.lock(&format!("sessions:{id}"));
-                let _guard = gate.lock().await;
+                let mut revocations = gate.lock().await;
+                *revocations += 1;
                 let key = format!("revoked-sessions-before-{id}");
                 let previous = cache
                     .get(&key)
@@ -385,12 +439,7 @@ impl InternalAdapterImpl {
                     .await?
                     .and_then(|s| serde_json::from_str::<Cached>(&s).ok())
                 {
-                    let id = &c.session.user_id;
-                    let _guard = db.lock(&format!("sessions:{id}")).lock_owned().await;
-                    let mut refs = db.refs(id).await?;
-                    refs.retain(|r| r.token != token);
-                    cache.delete(&token).await?;
-                    db.set_refs(id, refs).await?;
+                    db.evict_from(&c.session.user_id, &[&token]).await?;
                 } else {
                     cache.delete(&token).await?;
                 }
@@ -402,6 +451,32 @@ impl InternalAdapterImpl {
         } else {
             evict().await
         }
+    }
+    /// Evicts the tokens of rows that were just deleted. A refresh may have
+    /// written them again since [`Self::evict_tokens`] ran.
+    async fn evict_rows(&self, rows: &[DbRecord]) -> Result<()> {
+        if self.cache.is_none() {
+            return Ok(());
+        }
+        let mut tokens: HashMap<String, Vec<String>> = HashMap::new();
+        for row in rows {
+            let text = |name: &str| row.get(name).and_then(DbValue::as_str);
+            if let (Some(id), Some(token)) = (text("userId"), text("token")) {
+                tokens.entry(id.into()).or_default().push(token.into());
+            }
+        }
+        let db = self.clone();
+        queue_after_transaction_hook_with_handler(
+            move || async move {
+                for (id, tokens) in tokens {
+                    let tokens: Vec<_> = tokens.iter().map(String::as_str).collect();
+                    db.evict_from(&id, &tokens).await?;
+                }
+                Ok(())
+            },
+            |e| async move { Err(e) },
+        )
+        .await
     }
     async fn end_sessions(&self, scope: Revocation<'_>, deleting_user: bool) -> Result<()> {
         // Token eviction is independent of a veto on the database row.
@@ -436,8 +511,9 @@ impl InternalAdapterImpl {
                 return Ok(());
             }
         }
-        if let Revocation::User(id, refs) = scope {
-            self.evict(id.into(), refs).await?;
+        match scope {
+            Revocation::User(id, refs) => self.evict(id.into(), refs).await?,
+            Revocation::Tokens(_) => self.evict_rows(&deleted).await?,
         }
         for r in deleted {
             self.after("session", Delete, &r).await?
@@ -635,7 +711,7 @@ impl InternalAdapter for InternalAdapterImpl {
             let db = self.clone();
             let s = session.clone();
             queue_after_transaction_hook_with_handler(
-                move || async move { db.mirror(s, false).await },
+                move || async move { db.mirror(s, false).await.map(drop) },
                 |e| async move {
                     tracing::error!("Failed to mirror committed session: {e}");
                     Ok(())
@@ -643,7 +719,7 @@ impl InternalAdapter for InternalAdapterImpl {
             )
             .await?;
         } else {
-            self.mirror(session.clone(), false).await?
+            self.mirror(session.clone(), false).await?;
         }
         self.after("session", Create, &row).await?;
         Ok(session)
@@ -759,8 +835,7 @@ impl InternalAdapter for InternalAdapterImpl {
         let s: Session = from_record(row.clone())?;
         let result = self.mirror(s.clone(), true).await;
         self.after("session", Update, &row).await?;
-        result?;
-        Ok(Some(s))
+        Ok(result?.then_some(s))
     }
     async fn delete_session(&self, token: &str) -> Result<()> {
         self.delete_sessions(&[token.into()]).await
@@ -949,5 +1024,150 @@ impl InternalAdapter for InternalAdapterImpl {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::OnceLock;
+
+    /// Lets another instance revoke a token right before it is written.
+    #[derive(Default)]
+    struct Racing {
+        data: MemorySecondaryStorage,
+        revoke: Mutex<Option<(InternalAdapterImpl, String)>>,
+    }
+    #[async_trait]
+    impl SecondaryStorage for Racing {
+        async fn get(&self, k: &str) -> Result<Option<String>> {
+            self.data.get(k).await
+        }
+        async fn set(&self, k: &str, v: &str, t: Option<u64>) -> Result<()> {
+            let revoke = self.revoke.lock().unwrap().take_if(|(_, token)| token == k);
+            if let Some((db, token)) = revoke {
+                db.delete_session(&token).await?;
+            }
+            self.data.set(k, v, t).await
+        }
+        async fn delete(&self, k: &str) -> Result<()> {
+            self.data.delete(k).await
+        }
+        async fn get_and_delete(&self, k: &str) -> Result<Option<String>> {
+            self.data.get_and_delete(k).await
+        }
+        async fn increment(&self, k: &str, t: u64) -> Result<u64> {
+            self.data.increment(k, t).await
+        }
+    }
+
+    fn options(preserve: bool) -> (BetterAuthOptions, Arc<Racing>) {
+        let store = Arc::new(Racing::default());
+        let mut o = BetterAuthOptions {
+            secondary_storage: Some(store.clone()),
+            ..Default::default()
+        };
+        o.session.store_session_in_database = Some(true);
+        o.session.preserve_session_in_database = Some(preserve);
+        (o, store)
+    }
+    fn adapter(o: &BetterAuthOptions) -> InternalAdapterImpl {
+        let db = MemoryDb::default().adapter(o.clone()).unwrap();
+        InternalAdapterImpl::new(db, o.clone())
+    }
+    async fn issue(db: &InternalAdapterImpl) -> Session {
+        db.create_session("ada", Default::default()).await.unwrap()
+    }
+    async fn refresh(db: &InternalAdapterImpl, token: &str) -> Result<Option<Session>> {
+        let at = Utc::now() + Duration::days(14);
+        db.update_session(token, record! {"expiresAt"=>at}).await
+    }
+    async fn assert_revoked(db: &InternalAdapterImpl, store: &Racing, token: &str) {
+        assert!(store.get(token).await.unwrap().is_none());
+        assert!(db.refs("ada").await.unwrap().is_empty());
+        assert!(db.find_session(token).await.unwrap().is_none());
+    }
+
+    /// The token is evicted before the row is deleted, so a refresh in between
+    /// finds the row and writes the token again.
+    #[tokio::test]
+    async fn refresh_between_eviction_and_deletion_does_not_restore_the_token() {
+        for preserve in [false, true] {
+            let (mut o, store) = options(preserve);
+            let shared = Arc::new(OnceLock::<InternalAdapterImpl>::new());
+            let refresher = shared.clone();
+            o.database_hooks.session.delete.before =
+                Some(AsyncCallback::from_async(move |hook: HookData| {
+                    let db = refresher.get().unwrap().clone();
+                    async move {
+                        let token = hook.data["token"].as_str().unwrap();
+                        assert!(refresh(&db, token).await?.is_some());
+                        Ok(HookDecision::Continue)
+                    }
+                }));
+            let db = adapter(&o);
+            assert!(shared.set(db.clone()).is_ok());
+            let s = issue(&db).await;
+            db.delete_session(&s.token).await.unwrap();
+            assert_revoked(&db, &store, &s.token).await;
+        }
+    }
+
+    /// Instances in other processes do not share the lock.
+    #[tokio::test]
+    async fn refresh_withdraws_a_token_that_another_instance_revoked() {
+        for preserve in [false, true] {
+            let (o, store) = options(preserve);
+            let db = adapter(&o);
+            let s = issue(&db).await;
+            let other = InternalAdapterImpl::new(db.adapter.clone(), o);
+            *store.revoke.lock().unwrap() = Some((other, s.token.clone()));
+            assert!(refresh(&db, &s.token).await.unwrap().is_none());
+            assert!(store.revoke.lock().unwrap().is_none());
+            assert_revoked(&db, &store, &s.token).await;
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn concurrent_refreshes_never_restore_a_revoked_session() {
+        for preserve in [false, true] {
+            let (o, store) = options(preserve);
+            let db = adapter(&o);
+            for round in 0..150 {
+                let s = issue(&db).await;
+                let mut tasks = tokio::task::JoinSet::new();
+                for _ in 0..3 {
+                    let (db, token) = (db.clone(), s.token.clone());
+                    tasks.spawn(async move { refresh(&db, &token).await.map(drop) });
+                }
+                let (db_, token) = (db.clone(), s.token.clone());
+                tasks.spawn(async move {
+                    match round % 2 {
+                        0 => db_.delete_session(&token).await,
+                        _ => db_.delete_user_sessions("ada").await,
+                    }
+                });
+                for result in tasks.join_all().await {
+                    result.unwrap();
+                }
+                assert_revoked(&db, &store, &s.token).await;
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn refresh_updates_the_stored_token() {
+        for preserve in [false, true] {
+            let (o, store) = options(preserve);
+            let db = adapter(&o);
+            let s = issue(&db).await;
+            let updated = refresh(&db, &s.token).await.unwrap().unwrap();
+            assert!(updated.expires_at > s.expires_at);
+            let stored = store.get(&s.token).await.unwrap().unwrap();
+            let stored: Cached = serde_json::from_str(&stored).unwrap();
+            let millis = updated.expires_at.timestamp_millis();
+            assert_eq!(stored.session.expires_at.timestamp_millis(), millis);
+            assert_eq!(db.refs("ada").await.unwrap().len(), 1);
+        }
     }
 }

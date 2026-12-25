@@ -3,6 +3,7 @@
 use better_auth_core::context::AuthEndpointContext;
 use better_auth_core::error::{Error, Result};
 use better_auth_core::types::{self as core, Account, AuthContext, BaseUrlConfig, CookieOptions};
+use better_auth_crypto::SecretKey;
 use better_auth_crypto::cookies::{
     BetterAuthCookie, CookieAttributes, CookieConfig, CookieSource, create_cookie_factory,
     expire_cookie, get_cookie, get_signed_cookie, serialize_set_cookie, set_account_cookie,
@@ -108,12 +109,19 @@ pub(super) fn set_cookie(
     Ok(())
 }
 
+/// The key that signs cookies, the same as for every other signed cookie of the
+/// instance. Versioned secrets only encrypt data, so a cookie that was set
+/// before a rotation still verifies after it.
+fn signing_key(context: &AuthContext) -> SecretKey {
+    SecretKey::Single(context.secret.0.clone())
+}
+
 pub(super) fn set_signed(
     ctx: &AuthEndpointContext,
     cookie: &BetterAuthCookie,
     value: &str,
 ) -> Result<()> {
-    let key = secret_key(&ctx.context);
+    let key = signing_key(&ctx.context);
     let signed = sign_cookie_value(value, &key).map_err(Error::other)?;
     set_cookie(ctx, cookie, &signed)
 }
@@ -123,7 +131,7 @@ pub(super) fn read(ctx: &AuthEndpointContext, cookie: &BetterAuthCookie) -> Opti
 }
 
 pub(super) fn read_signed(ctx: &AuthEndpointContext, cookie: &BetterAuthCookie) -> Option<String> {
-    let key = secret_key(&ctx.context);
+    let key = signing_key(&ctx.context);
     get_signed_cookie(&ctx.headers, &cookie.name, &key)
 }
 
