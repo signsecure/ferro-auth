@@ -14,6 +14,9 @@ members = [
     "crates/better-auth-cimd",
     "crates/better-auth-cli",
     "crates/better-auth",
+    "crates/better-auth-plugins-auth",
+    "crates/better-auth-plugins-org",
+    "crates/better-auth-plugins-web",
 ]
 
 [workspace.package]
@@ -36,6 +39,9 @@ better-auth-client = { path = "crates/better-auth-client" }
 better-auth-cimd = { path = "crates/better-auth-cimd" }
 better-auth-cli = { path = "crates/better-auth-cli" }
 better-auth = { path = "crates/better-auth" }
+better-auth-plugins-auth = { path = "crates/better-auth-plugins-auth" }
+better-auth-plugins-org = { path = "crates/better-auth-plugins-org" }
+better-auth-plugins-web = { path = "crates/better-auth-plugins-web" }
 
 # Async & runtime
 tokio = { version = "1", features = ["full"] }
