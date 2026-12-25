@@ -40,4 +40,3 @@ tracing.workspace = true
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
 axum.workspace = true
-better-auth-client.workspace = true

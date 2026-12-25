@@ -782,13 +782,13 @@ impl FetchClient {
                     }
 
                     if merged.throw_on_error {
-                        return Err(ClientError::Http {
+                        return Err(ClientError::Http(Box::new(crate::error::HttpError {
                             status,
                             status_text,
                             message: fetch_error.message,
                             code: fetch_error.code,
                             body: fetch_error.body,
-                        });
+                        })));
                     }
                     return Ok(FetchResponse::err(fetch_error));
                 }

@@ -4,18 +4,35 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
 
+/// Details of a non-2xx HTTP response stored behind a `Box` inside [`ClientError::Http`]
+/// so `Result<T, ClientError>` stays small even when `serde_json/preserve_order` is active.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HttpError {
+    pub status: u16,
+    pub status_text: String,
+    pub message: Option<String>,
+    pub code: Option<String>,
+    pub body: Option<Value>,
+}
+
+impl std::fmt::Display for HttpError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "HTTP {} {}: {}",
+            self.status,
+            self.status_text,
+            self.message.as_deref().unwrap_or("request failed")
+        )
+    }
+}
+
 /// Low-level transport, URL, parsing, and HTTP client errors.
 #[derive(Debug, Error, Clone, PartialEq)]
 pub enum ClientError {
     /// Non-2xx HTTP response returned by the server.
-    #[error("HTTP {status} {status_text}: {}", message.as_deref().unwrap_or("request failed"))]
-    Http {
-        status: u16,
-        status_text: String,
-        message: Option<String>,
-        code: Option<String>,
-        body: Option<Value>,
-    },
+    #[error("{0}")]
+    Http(Box<HttpError>),
     /// Underlying network or transport error.
     #[error("Network error: {0}")]
     Network(String),
@@ -86,18 +103,12 @@ impl FetchError {
     #[must_use]
     pub fn from_client_error(err: &ClientError) -> Self {
         match err {
-            ClientError::Http {
-                status,
-                status_text,
-                message,
-                code,
-                body,
-            } => Self {
-                status: Some(*status),
-                status_text: Some(status_text.clone()),
-                message: message.clone(),
-                code: code.clone(),
-                body: body.clone(),
+            ClientError::Http(http) => Self {
+                status: Some(http.status),
+                status_text: Some(http.status_text.clone()),
+                message: http.message.clone(),
+                code: http.code.clone(),
+                body: http.body.clone(),
             },
             other => Self {
                 status: None,
@@ -170,6 +181,7 @@ impl<T> FetchResponse<T> {
     }
 
     /// Converts this `{ data, error }` envelope into a standard `Result`.
+    #[allow(clippy::result_large_err)]
     pub fn into_result(self) -> Result<Option<T>, FetchError> {
         match self.error {
             Some(err) => Err(err),

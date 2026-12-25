@@ -39,7 +39,7 @@ pub use client::{
 };
 pub use environment::ClientEnvironment;
 pub use equality::{is_json_equal, is_parsed_equal, with_equality};
-pub use error::{ClientError, FetchError, FetchResponse};
+pub use error::{ClientError, FetchError, FetchResponse, HttpError};
 pub use fetch::{
     CancelController, CancelToken, ErrorContext, FetchClient, FetchOptions, FetchPlugin,
     RedirectPlugin, RequestContext, ResponseContext, SuccessContext, is_payload_method,
