@@ -2,6 +2,9 @@
 
 # betterauth-rust
 
+[![CI](https://github.com/signsecure/betterauth-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/signsecure/betterauth-rust/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A complete, pure-Rust port of [Better Auth](https://github.com/better-auth/better-auth) (ported from upstream commit `7c1e9f9e669d0637004d2711d5866a10ab3d9916`), spanning **24 workspace crates** and a live **TypeScript/Bun HTTP wire-conformance suite** (`compat-tests/`).
 
 ## Highlights
@@ -68,3 +71,7 @@ See [`crates/better-auth-server/README.md`](crates/better-auth-server/README.md)
 - **Enterprise SAML SSO:** Encrypted SAML assertions and SAML Single Logout (`/sso/saml2/sp/slo/:providerId`, `/sso/saml2/logout/:providerId`) are not yet implemented (encrypted assertions fail closed).
 - **Mobile/Desktop Bridges:** The JS-ecosystem server plugins for Expo (`@better-auth/expo`) and Electron (`@better-auth/electron`) are not ported.
 - **Rust Security Hardening Beyond Upstream:** Several crates enforce stricter invariants than upstream where noted (for example: `twoFactor.lastTotpStep` atomic TOTP replay claiming, unique `passkey.credentialID`, `oauthClient.expiresAt` secret expiration enforcement, peer-aware session `ipAddress` resolution, DNS/IP-pinning SSRF protection on outbound OAuth fetches, and durable atomic Stripe webhook deduplication).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
