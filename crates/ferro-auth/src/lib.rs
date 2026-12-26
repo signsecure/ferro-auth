@@ -1,9 +1,11 @@
 //! The authentication engine of FerroAuth.
 //!
-//! [`ferro-auth`] creates an instance from options. Its
-//! [`handler`](FerroAuth::handler) answers HTTP requests, and its
-//! [`api`](FerroAuth::api) calls the same endpoints directly.
-//! [`integrations`] mounts it in a web framework.
+//! Create a shared instance with [`ferro_auth`] or configure SQLite with
+//! [`FerroAuthBuilder::sqlite`]. Use [`integrations::axum`] to mount the
+//! HTTP routes and require a session on your own handlers.
+//!
+//! For other frameworks, pass requests to [`FerroAuth::handler`].
+//! To call endpoints directly from Rust, use [`FerroAuth::api`].
 
 pub mod api;
 mod auth;

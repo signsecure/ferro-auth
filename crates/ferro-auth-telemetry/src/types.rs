@@ -389,17 +389,17 @@ impl fmt::Debug for ProjectIdResolver {
 /// environments.
 #[derive(Clone, Default)]
 pub struct DetectorOverrides {
-    /// Override for [`crate::detectors::detect_runtime`].
+    /// Override for [`crate::detectors::detect_runtime()`].
     pub runtime: Option<DetectionInfo>,
-    /// Override for [`crate::detectors::detect_database`].
+    /// Override for [`crate::detectors::detect_database()`].
     pub database: Option<Option<DetectionInfo>>,
-    /// Override for [`crate::detectors::detect_framework`].
+    /// Override for [`crate::detectors::detect_framework()`].
     pub framework: Option<Option<DetectionInfo>>,
-    /// Override for [`crate::detectors::detect_environment`].
+    /// Override for [`crate::detectors::detect_environment()`].
     pub environment: Option<String>,
-    /// Override for [`crate::detectors::detect_system_info`].
+    /// Override for [`crate::detectors::detect_system_info()`].
     pub system_info: Option<Value>,
-    /// Override for [`crate::detectors::detect_package_manager`].
+    /// Override for [`crate::detectors::detect_package_manager()`].
     pub package_manager: Option<Option<DetectionInfo>>,
     /// Override for anonymous project ID generation.
     pub project_id_resolver: Option<ProjectIdResolver>,

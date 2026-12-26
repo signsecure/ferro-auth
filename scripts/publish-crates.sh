@@ -45,7 +45,7 @@ if [[ -z "$VERSION" ]]; then
   fi
 fi
 
-# Exact 7-layer acyclic publication order (all normal AND dev dependencies flow strictly upward)
+# Layers 0 through 7, with dependencies before dependents.
 CRATES=(
   "0:ferro-auth-core"
   "0:ferro-auth-crypto"

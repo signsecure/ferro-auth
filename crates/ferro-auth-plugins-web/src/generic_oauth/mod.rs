@@ -1947,7 +1947,7 @@ async fn handle_oauth2_callback(ctx: Arc<AuthEndpointContext>) -> Result<Value> 
         },
     )
     .await?
-    .map_err(&fail_redirect)?;
+    .map_err(fail_redirect)?;
 
     if state.callback_url.is_empty() {
         return Err(fail_redirect(cb_codes::NO_CALLBACK_URL));

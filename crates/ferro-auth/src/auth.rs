@@ -42,7 +42,7 @@ impl LazyContext {
 
 /// An instance of FerroAuth.
 ///
-/// It is cheap to clone. Create one with [`ferro-auth`].
+/// Create one with [`ferro_auth`]. Clones share the same context.
 #[derive(Clone)]
 pub struct FerroAuth {
     options: Arc<FerroAuthOptions>,

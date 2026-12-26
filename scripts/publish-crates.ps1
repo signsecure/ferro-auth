@@ -5,7 +5,7 @@
 .DESCRIPTION
     Publishes every FerroAuth crate from Layer 0 leaves up to Layer 7 binaries.
     - Never accepts or logs Cargo registry tokens; authenticate beforehand via
-      `cargo login` (Windows Credential Manager) or `$env:CARGO_REGISTRY_TOKEN`.
+      `cargo login` with your configured credential provider or `$env:CARGO_REGISTRY_TOKEN`.
     - Automatically skips crates whose target version is already live on crates.io.
     - Automatically detects crates.io HTTP 429 rate-limit responses (brand-new crates
       have a burst of 5, then 1 every 10 minutes), parses the server's retry-after
@@ -48,7 +48,7 @@ try {
         }
     }
 
-    # Exact 7-layer acyclic publication order (all normal AND dev dependencies flow strictly upward)
+    # Layers 0 through 7, with dependencies before dependents.
     $Crates = @(
         # Layer 0 (Leaves)
         @{ Name = "ferro-auth-core";             Layer = 0 },
@@ -174,7 +174,7 @@ try {
                     throw "cargo publish --dry-run failed for leaf crate $name"
                 }
             } else {
-                # Non-leaf crates depend on unpublished sibling 0.1.0 crates, so package with --no-verify --exclude-lockfile
+                # Sibling versions may still be unpublished during the dry run.
                 $tarArgs = @("package", "--no-verify", "--exclude-lockfile", "-p", $name)
                 if ($AllowDirty) { $tarArgs += "--allow-dirty" }
                 & cargo @tarArgs

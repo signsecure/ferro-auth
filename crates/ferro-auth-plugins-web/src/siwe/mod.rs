@@ -383,7 +383,7 @@ pub fn is_valid_siwe_nonce(nonce: &str) -> bool {
         && nonce.bytes().all(|b| b.is_ascii_alphanumeric())
 }
 
-/// CAIP-122 CACAO payload passed to [`SIWEPluginOptions::verify_message`].
+/// CAIP-122 CACAO payload passed to [`SiwePluginOptions::verify_message`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CacaoObject {
     /// Header `{ t: "caip122" }`.
@@ -394,7 +394,7 @@ pub struct CacaoObject {
     pub s: Value,
 }
 
-/// Arguments passed to [`SIWEPluginOptions::verify_message`].
+/// Arguments passed to [`SiwePluginOptions::verify_message`].
 #[derive(Debug, Clone)]
 pub struct SiweVerifyMessageArgs {
     /// Full ERC-4361 message text.
@@ -409,14 +409,14 @@ pub struct SiweVerifyMessageArgs {
     pub cacao: CacaoObject,
 }
 
-/// Arguments passed to [`SIWEPluginOptions::ens_lookup`].
+/// Arguments passed to [`SiwePluginOptions::ens_lookup`].
 #[derive(Debug, Clone)]
 pub struct EnsLookupArgs {
     /// Checksummed Ethereum wallet address.
     pub wallet_address: String,
 }
 
-/// Result returned by [`SIWEPluginOptions::ens_lookup`].
+/// Result returned by [`SiwePluginOptions::ens_lookup`].
 #[derive(Debug, Clone, Default)]
 pub struct EnsLookupResult {
     /// ENS name, if resolved.

@@ -41,11 +41,11 @@ The upstream column counts 608 source lines beginning with an `it` or `test` cal
 | M3, M4 | `organization_invitation_expiry` | Case-insensitive pending invitations, expiry and assignment with verification off |
 | M5 | `callback_error_state` | Trusted state, single use, encoded IdP errors and local callback failures |
 | M6, M8 | `public_endpoints_and_issuer_change` | Public HTTPS, private host rejection, explicit loopback and refreshed endpoints |
-| LOW | `rsa_id_token_algorithms`, `registration_database_error` | RS384 and RS512 verification and propagation of database failures |
+| LOW | `rsa_id_token_algorithms`, `registration_database_error` | RS384, RS512, PS384, PS512 and ES512 ID token verification and propagation of database failures |
 
 Existing cases also check redirect refusal (`oidc_rejects_redirect`), duplicate registration (`linked_provider_lifecycle`), metadata comments (`saml_metadata_authority`), SP signing certificates (`saml_metadata_policy`) and UTC issue instants (`saml_bindings`).
 
 ## Implementation differences
 
-- The XML verifier accepts a restricted exclusive canonicalization and signature profile. Encrypted assertions and SAML single logout are unsupported.
-- OIDC supports public HTTPS endpoints with address pinning and explicit trusted origins. ES512 is unavailable because the shared OAuth verifier lacks P-521 support.
+- The XML verifier accepts a restricted exclusive canonicalization and signature profile (RSA-SHA256/384/512 and ECDSA-SHA256/384 verification; RSA-only outbound `AuthnRequest` signing). Encrypted assertions and SAML single logout are unsupported.
+- OIDC supports public HTTPS endpoints with address pinning for non-trusted hosts and explicit trusted origins, and verifies ID tokens signed with RS256/384/512, PS256/384/512, ES256/384/512 and EdDSA.

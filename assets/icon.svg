@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0d9488"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">BR</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">FerroAuth</title>
+  <defs>
+    <linearGradient id="indigo" x2=".85" y2="1">
+      <stop stop-color="#7764ff"/>
+      <stop offset="1" stop-color="#3422ad"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#indigo)"/>
+  <path fill="#fff" fill-rule="evenodd" d="M38 37 50 25h55L94 42H56v9h34L79 67H56a22 22 0 1 1-18 0ZM47 79a8 8 0 1 0 0 16 8 8 0 1 0 0-16Z"/>
+  <path fill="#ffbf82" d="M93 76q2 12 14 14-12 2-14 14-2-12-14-14 12-2 14-14Z"/>
 </svg>

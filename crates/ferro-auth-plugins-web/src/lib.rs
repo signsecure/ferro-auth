@@ -1,16 +1,16 @@
 //! Built-in web, OAuth, Web3, anti-abuse, anonymous, and OpenAPI plugins for FerroAuth:
 //!
-//! - [`anonymous`]: anonymous sign-in and post-link account migration
-//! - [`captcha`]: Cloudflare Turnstile, Google reCAPTCHA, hCaptcha, CaptchaFox, Cap, and Vercel BotID
-//! - [`device_authorization`]: RFC 8628 OAuth 2.0 Device Authorization Grant
-//! - [`generic_oauth`]: dynamic multi-provider OAuth 2.0 / OIDC plugin + provider helpers
-//! - [`haveibeenpwned`]: k-anonymity SHA-1 Have I Been Pwned password breach checker
-//! - [`last_login_method`]: cookie and database tracking of the user's last authentication method
-//! - [`oauth_popup`]: OAuth popup window flow and client coordination helpers
-//! - [`oauth_proxy`]: cross-environment OAuth callback proxy for preview deployments
-//! - [`one_tap`]: Google One Tap ID token sign-in
-//! - [`open_api`]: OpenAPI 3.1 schema generator and Scalar API Reference
-//! - [`siwe`]: Sign-In With Ethereum (EIP-4361 + EIP-191 + EIP-55 + pure-Rust secp256k1 `ecrecover`)
+//! - [`mod@anonymous`]: anonymous sign-in and post-link account migration
+//! - [`mod@captcha`]: Cloudflare Turnstile, Google reCAPTCHA, hCaptcha, CaptchaFox, Cap, and Vercel BotID
+//! - [`mod@device_authorization`]: RFC 8628 OAuth 2.0 Device Authorization Grant
+//! - [`mod@generic_oauth`]: dynamic multi-provider OAuth 2.0 / OIDC plugin + provider helpers
+//! - [`mod@haveibeenpwned`]: k-anonymity SHA-1 Have I Been Pwned password breach checker
+//! - [`mod@last_login_method`]: cookie and database tracking of the user's last authentication method
+//! - [`mod@oauth_popup`]: OAuth popup window flow and client coordination helpers
+//! - [`mod@oauth_proxy`]: cross-environment OAuth callback proxy for preview deployments
+//! - [`mod@one_tap`]: Google One Tap ID token sign-in
+//! - [`mod@open_api`]: OpenAPI 3.1 schema generator and Scalar API Reference
+//! - [`mod@siwe`]: Sign-In With Ethereum (EIP-4361 + EIP-191 + EIP-55 + pure-Rust secp256k1 `ecrecover`)
 
 pub mod anonymous;
 pub mod captcha;

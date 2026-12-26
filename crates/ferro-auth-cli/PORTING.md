@@ -1,4 +1,19 @@
-# CLI implementation and test coverage
+# FerroAuth CLI
+
+Install with `cargo install ferro-auth-cli`. In a new project directory, run these commands to create a configuration, preview SQL and apply the initial SQLite migration.
+
+```sh
+ferro-auth-cli init --yes
+ferro-auth-cli generate --dry-run
+ferro-auth-cli migrate --yes
+ferro-auth-cli check schema
+```
+
+The default setup writes `auth.json` and adds a secret to `.env` if the project environment files do not already define one. Keep these secrets out of version control. The CLI uses this configuration for its own commands. Configure the server separately using its [environment variables](../ferro-auth-server/README.md#environment-variables).
+
+Use `generate --help` to see dialect and output options. The available adapters are `sql` (also called `kysely`), `drizzle`, `prisma`, `seaorm` and `auth-config` for Rust configuration.
+
+The default device login and MCP URLs are placeholders under `.invalid`. Supply your own `login --server-url` and configure your MCP client with a real endpoint. The `upgrade` command targets JavaScript packages in `package.json`. Use Cargo to update Rust dependencies.
 
 ## Modules
 
@@ -12,9 +27,7 @@
 - [device](src/commands/device.rs) handles login and logout.
 - [scaffold](src/scaffold.rs) supplies database, import and plugin configuration helpers.
 
-## Running locally
-
-From a project directory, use `ferro-auth-cli init --yes` for the default SQLite setup. This writes `auth.json` and adds a secret to `.env` when none of the project environment files already defines it. Run `ferro-auth-cli generate --dry-run` for a preview or `ferro-auth-cli migrate --yes` to apply safe SQLite migrations. Use `--adapter` and `--dialect` to select another generator.
+## Plugin schemas
 
 The [built-in schemas](src/plugin_schemas.json) match the tables of the Rust plugins. These plugin options change them:
 

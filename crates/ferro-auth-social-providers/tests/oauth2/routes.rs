@@ -304,7 +304,7 @@ pub async fn callback(ctx: Ctx) -> Result<Value> {
         id_token_nonce: state.id_token_nonce.clone(),
     };
     let identity = exchange_oauth_callback(&ctx, provider, input).await?;
-    let identity = identity.map_err(&fail)?;
+    let identity = identity.map_err(fail)?;
     let user_info = identity.user_info;
     let account = OAuthAccountData::new(identity.account_key, &identity.tokens);
     let fields = resolve_oauth_account_fields(&ctx, provider, &identity.tokens, &user_info.info);

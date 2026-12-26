@@ -149,7 +149,7 @@ async fn handle(ctx: Ctx) -> Result<Value> {
         id_token_nonce: state.id_token_nonce.clone(),
     };
     let identity = exchange_oauth_callback(&ctx, provider, input).await?;
-    let identity = identity.map_err(&fail)?;
+    let identity = identity.map_err(fail)?;
     if state.callback_url.is_empty() {
         logger.error("No callback URL found", &[]);
         return Err(fail(codes::NO_CALLBACK_URL));

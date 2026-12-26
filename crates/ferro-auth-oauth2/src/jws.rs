@@ -176,9 +176,8 @@ impl Jwk {
 
 /// JSON Web Key Set (RFC 7517 §5).
 ///
-/// Uses `Vec<Value>` internally or validates strictly via [`Jwks::parse_keys`] so malformed
-/// key sets (e.g. `{"keys": {}}` or `{"keys": [null, 42]}`) are detected and reported as
-/// [`JoseError::JwksInvalid`] rather than silently accepted.
+/// To validate a provider's JSON response before using its keys, call
+/// [`RawJwks::to_valid_jwks`].
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Jwks {
     pub keys: Vec<Jwk>,
