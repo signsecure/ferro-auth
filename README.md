@@ -1,10 +1,4 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/signsecure/ferro-auth/main/assets/icon.svg" width="96" height="96" alt="">
-</p>
-
-<h1 align="center">FerroAuth</h1>
-
-<p align="center"><strong>Authentication and authorization for Rust applications</strong></p>
+![FerroAuth by SignSecure — Authentication for Rust](https://raw.githubusercontent.com/signsecure/ferro-auth/main/assets/ferro-auth.png)
 
 <p align="center">
   <a href="https://github.com/signsecure/ferro-auth/actions/workflows/ci.yml"><img src="https://github.com/signsecure/ferro-auth/actions/workflows/ci.yml/badge.svg" alt="CI"></a>

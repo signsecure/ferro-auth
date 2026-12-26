@@ -1,3 +1,5 @@
+![FerroAuth by SignSecure — Authentication for Rust](https://raw.githubusercontent.com/signsecure/ferro-auth/main/assets/ferro-auth.png)
+
 # `ferro-auth-server`
 
 The `ferro-auth-server` binary serves authentication routes and plugins with Axum. It runs SQLite migrations at startup. The library exposes the same router for embedding.

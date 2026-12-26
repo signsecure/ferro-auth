@@ -1,3 +1,5 @@
+![FerroAuth by SignSecure — Authentication for Rust](https://raw.githubusercontent.com/signsecure/ferro-auth/main/assets/ferro-auth.png)
+
 # Enterprise SSO
 
 Add `sso(SsoOptions { ..Default::default() })` to the server plugins and `sso_client()` to the client plugins. Apply the plugin schema before serving requests. Use a database adapter with native transactions for user resolution, provider deletion and directory integration.

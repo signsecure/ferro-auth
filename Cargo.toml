@@ -28,7 +28,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/signsecure/ferro-auth"
@@ -38,28 +38,28 @@ categories = ["authentication", "web-programming"]
 
 [workspace.dependencies]
 # Internal workspace crates
-ferro-auth-utils = { version = "0.1.0", path = "crates/ferro-auth-utils" }
-ferro-auth-crypto = { version = "0.1.0", path = "crates/ferro-auth-crypto" }
-ferro-auth-core = { version = "0.1.0", path = "crates/ferro-auth-core" }
-ferro-auth-oauth2 = { version = "0.1.0", path = "crates/ferro-auth-oauth2" }
-ferro-auth-adapters = { version = "0.1.0", path = "crates/ferro-auth-adapters" }
-ferro-auth-social-providers = { version = "0.1.0", path = "crates/ferro-auth-social-providers" }
-ferro-auth-i18n = { version = "0.1.0", path = "crates/ferro-auth-i18n" }
-ferro-auth-telemetry = { version = "0.1.0", path = "crates/ferro-auth-telemetry" }
-ferro-auth-access = { version = "0.1.0", path = "crates/ferro-auth-access" }
-ferro-auth-client = { version = "0.1.0", path = "crates/ferro-auth-client" }
-ferro-auth-cimd = { version = "0.1.0", path = "crates/ferro-auth-cimd" }
-ferro-auth = { version = "0.1.0", path = "crates/ferro-auth" }
-ferro-auth-plugins-auth = { version = "0.1.0", path = "crates/ferro-auth-plugins-auth" }
-ferro-auth-plugins-org = { version = "0.1.0", path = "crates/ferro-auth-plugins-org" }
-ferro-auth-plugins-web = { version = "0.1.0", path = "crates/ferro-auth-plugins-web" }
-ferro-auth-oauth-provider = { version = "0.1.0", path = "crates/ferro-auth-oauth-provider" }
-ferro-auth-mcp = { version = "0.1.0", path = "crates/ferro-auth-mcp" }
-ferro-auth-sso = { version = "0.1.0", path = "crates/ferro-auth-sso" }
-ferro-auth-scim = { version = "0.1.0", path = "crates/ferro-auth-scim" }
-ferro-auth-api-key = { version = "0.1.0", path = "crates/ferro-auth-api-key" }
-ferro-auth-passkey = { version = "0.1.0", path = "crates/ferro-auth-passkey" }
-ferro-auth-stripe = { version = "0.1.0", path = "crates/ferro-auth-stripe" }
+ferro-auth-utils = { version = "0.1.1", path = "crates/ferro-auth-utils" }
+ferro-auth-crypto = { version = "0.1.1", path = "crates/ferro-auth-crypto" }
+ferro-auth-core = { version = "0.1.1", path = "crates/ferro-auth-core" }
+ferro-auth-oauth2 = { version = "0.1.1", path = "crates/ferro-auth-oauth2" }
+ferro-auth-adapters = { version = "0.1.1", path = "crates/ferro-auth-adapters" }
+ferro-auth-social-providers = { version = "0.1.1", path = "crates/ferro-auth-social-providers" }
+ferro-auth-i18n = { version = "0.1.1", path = "crates/ferro-auth-i18n" }
+ferro-auth-telemetry = { version = "0.1.1", path = "crates/ferro-auth-telemetry" }
+ferro-auth-access = { version = "0.1.1", path = "crates/ferro-auth-access" }
+ferro-auth-client = { version = "0.1.1", path = "crates/ferro-auth-client" }
+ferro-auth-cimd = { version = "0.1.1", path = "crates/ferro-auth-cimd" }
+ferro-auth = { version = "0.1.1", path = "crates/ferro-auth" }
+ferro-auth-plugins-auth = { version = "0.1.1", path = "crates/ferro-auth-plugins-auth" }
+ferro-auth-plugins-org = { version = "0.1.1", path = "crates/ferro-auth-plugins-org" }
+ferro-auth-plugins-web = { version = "0.1.1", path = "crates/ferro-auth-plugins-web" }
+ferro-auth-oauth-provider = { version = "0.1.1", path = "crates/ferro-auth-oauth-provider" }
+ferro-auth-mcp = { version = "0.1.1", path = "crates/ferro-auth-mcp" }
+ferro-auth-sso = { version = "0.1.1", path = "crates/ferro-auth-sso" }
+ferro-auth-scim = { version = "0.1.1", path = "crates/ferro-auth-scim" }
+ferro-auth-api-key = { version = "0.1.1", path = "crates/ferro-auth-api-key" }
+ferro-auth-passkey = { version = "0.1.1", path = "crates/ferro-auth-passkey" }
+ferro-auth-stripe = { version = "0.1.1", path = "crates/ferro-auth-stripe" }
 
 # Async & runtime
 tokio = { version = "1", features = ["full"] }

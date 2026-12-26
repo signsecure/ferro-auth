@@ -1,3 +1,5 @@
+![FerroAuth by SignSecure — Authentication for Rust](https://raw.githubusercontent.com/signsecure/ferro-auth/main/assets/ferro-auth.png)
+
 # SCIM directory provisioning
 
 Add `scim(ScimOptions { .. })?` to the server plugins, configuring at least one of `connections`, `authentication` or `managed_secret`. Apply the schema and use a database adapter with native transactions. Discovery is available under `/scim/v2` relative to the FerroAuth base URL. Requests to Users and Groups need a bearer credential with the corresponding read or write scope (`scim.users.read`, `scim.users.write`, `scim.groups.read`, `scim.groups.write`, exported as `SCOPES`).
