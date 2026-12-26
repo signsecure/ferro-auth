@@ -1,0 +1,43 @@
+[package]
+name = "ferro-auth-sso"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "Enterprise SSO plugin for FerroAuth: SAML 2.0 XML-DSig (Exc-C14N, XSW defenses), OIDC SSO, and DNS TXT domain verification"
+keywords = ["sso", "saml", "oidc", "enterprise", "authentication"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-utils.workspace = true
+ferro-auth-core.workspace = true
+ferro-auth-client.workspace = true
+ferro-auth-oauth2.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-adapters.workspace = true
+ferro-auth.workspace = true
+ferro-auth-plugins-org.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+url.workspace = true
+http.workspace = true
+reqwest.workspace = true
+quick-xml.workspace = true
+flate2.workspace = true
+der.workspace = true
+spki.workspace = true
+x509-cert.workspace = true
+sha2.workspace = true
+rsa.workspace = true
+p256.workspace = true
+p384.workspace = true
+rand.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+axum.workspace = true

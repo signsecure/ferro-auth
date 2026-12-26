@@ -20,15 +20,15 @@ test("RFC 7636 Appendix B and random PKCE verifier", async () => {
 
 test("Stripe signs the exact timestamp and raw body", async () => {
   expect(await stripeSignature("{}", 1700000000)).toBe(
-    "t=1700000000,v1=eba22582d75fb4614a3d0496d2bd93852453e1b908ecf206497b126851484c83",
+    "t=1700000000,v1=dd4bd47189860c94ed21b8996e854e017d077b3824a50843caa6555e9289a6da",
   );
 });
 
 test("session cookie uses a percent-encoded Base64 HMAC over its raw token", async () => {
-  const value = "example.TNRD%2F8JqFViKsFCxYIjJpGUr99ZUNBzgZNtlzPz30zw%3D";
+  const value = "example.LwiP%2FOW37gDCoxsFC72LkYM6oWvCB9lR3LFz6sXhTCo%3D";
   expect(await verifySessionCookie(value, "example")).toBe(true);
   expect(await verifySessionCookie(value, "other")).toBe(false);
-  expect(await verifySessionCookie(value.replace("TNRD", "ANRD"), "example")).toBe(false);
+  expect(await verifySessionCookie(value.replace("LwiP", "AwiP"), "example")).toBe(false);
 });
 
 const algorithms = [

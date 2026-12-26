@@ -1,0 +1,47 @@
+[package]
+name = "ferro-auth-oauth-provider"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Full OAuth 2.1 and OIDC Provider plugin for FerroAuth with PKCE, DCR, DPoP, private_key_jwt, pairwise subjects, and logout"
+keywords = ["oauth2", "oidc", "oauth-provider", "dpop", "pkce"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-utils.workspace = true
+ferro-auth-oauth2.workspace = true
+ferro-auth-cimd.workspace = true
+ferro-auth-client.workspace = true
+ferro-auth.workspace = true
+ferro-auth-plugins-auth.workspace = true
+ferro-auth-plugins-web.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+url.workspace = true
+regex.workspace = true
+percent-encoding.workspace = true
+http.workspace = true
+reqwest.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+base64.workspace = true
+bytes.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+ferro-auth-adapters.workspace = true
+ferro-auth-plugins-org.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+axum.workspace = true
+hex.workspace = true
+hmac.workspace = true
+rand.workspace = true

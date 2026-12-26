@@ -1,0 +1,40 @@
+[package]
+name = "ferro-auth-crypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Pure-Rust authentication cryptography: scrypt, key rotation, signed cookies, cookie caches, and JWS/JWE"
+keywords = ["cryptography", "scrypt", "jws", "jwe", "cookies"]
+categories = ["cryptography", "authentication"]
+
+[dependencies]
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order", "float_roundtrip"] }
+indexmap.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+url.workspace = true
+percent-encoding.workspace = true
+unicode-normalization.workspace = true
+http.workspace = true
+scrypt.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+hkdf.workspace = true
+chacha20poly1305.workspace = true
+aes.workspace = true
+aes-gcm.workspace = true
+cbc.workspace = true
+cipher.workspace = true
+ed25519-dalek.workspace = true
+p256.workspace = true
+p384.workspace = true
+rsa.workspace = true
+subtle.workspace = true
+rand.workspace = true
+base64.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

@@ -1,0 +1,37 @@
+[package]
+name = "ferro-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Pure-Rust authentication framework with Axum handler, sessions, CSRF, rate limiting, and social OAuth"
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-utils.workspace = true
+ferro-auth-oauth2.workspace = true
+ferro-auth-adapters.workspace = true
+ferro-auth-social-providers.workspace = true
+ferro-auth-telemetry.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+url.workspace = true
+regex.workspace = true
+percent-encoding.workspace = true
+http.workspace = true
+axum.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+reqwest.workspace = true

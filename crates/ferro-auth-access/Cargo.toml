@@ -1,0 +1,17 @@
+[package]
+name = "ferro-auth-access"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Role-based access control (RBAC) statements, roles, and multi-role permission evaluation for FerroAuth"
+keywords = ["rbac", "authorization", "permissions", "acl", "ferro-auth"]
+categories = ["authentication"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,28 @@
+[package]
+name = "ferro-auth-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Model Context Protocol (MCP) OAuth 2.1 protected resource metadata and bearer authentication for FerroAuth"
+keywords = ["mcp", "oauth2", "oidc", "authentication", "ferro-auth"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-utils.workspace = true
+ferro-auth-oauth2.workspace = true
+ferro-auth-oauth-provider.workspace = true
+ferro-auth.workspace = true
+ferro-auth-plugins-auth.workspace = true
+serde_json.workspace = true
+url.workspace = true
+http.workspace = true
+bytes.workspace = true
+
+[dev-dependencies]
+ferro-auth-crypto.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+axum.workspace = true
+chrono.workspace = true

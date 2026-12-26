@@ -1,0 +1,38 @@
+[package]
+name = "ferro-auth-scim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "SCIM 2.0 directory provisioning plugin for FerroAuth with RFC 7644 filters, PATCH, org role projection, and SSO sync"
+keywords = ["scim", "provisioning", "enterprise", "sso", "authentication"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-adapters.workspace = true
+ferro-auth.workspace = true
+ferro-auth-plugins-org.workspace = true
+ferro-auth-sso.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+url.workspace = true
+regex.workspace = true
+percent-encoding.workspace = true
+http.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+subtle.workspace = true
+rand.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+ferro-auth-crypto.workspace = true
+reqwest.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+axum.workspace = true

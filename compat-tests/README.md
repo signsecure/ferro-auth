@@ -1,4 +1,4 @@
-# Better Auth HTTP conformance tests
+# FerroAuth HTTP conformance tests
 
 These tests use Bun's test runner, fetch, Web Crypto and subprocess APIs. They have no runtime package dependencies. Once the Rust binary is built, the tests run offline.
 
@@ -7,15 +7,15 @@ These tests use Bun's test runner, fetch, Web Crypto and subprocess APIs. They h
 From the repository root, run
 
 ```sh
-cargo build -p better-auth-server
+cargo build -p ferro-auth-server
 cd compat-tests
 bun test
 ```
 
-The harness resolves the debug executable relative to this directory. It uses `better-auth-server.exe` on Windows and `better-auth-server` elsewhere. Set `BETTER_AUTH_SERVER_BIN` to an executable path to use another build. For example, in PowerShell you can run
+The harness resolves the debug executable relative to this directory. It uses `ferro-auth-server.exe` on Windows and `ferro-auth-server` elsewhere. Set `FERRO_AUTH_SERVER_BIN` to an executable path to use another build. For example, in PowerShell you can run
 
 ```powershell
-$env:BETTER_AUTH_SERVER_BIN = (Resolve-Path ..\target\release\better-auth-server.exe).Path
+$env:FERRO_AUTH_SERVER_BIN = (Resolve-Path ..\target\release\ferro-auth-server.exe).Path
 bun test tests/01-core-auth.test.ts
 ```
 

@@ -1,0 +1,38 @@
+[package]
+name = "ferro-auth-social-providers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "36 built-in OAuth 2.0 and OIDC social sign-in providers for FerroAuth"
+keywords = ["oauth2", "oidc", "social-login", "authentication", "ferro-auth"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-oauth2.workspace = true
+ferro-auth-utils.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_urlencoded.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+url.workspace = true
+http.workspace = true
+reqwest.workspace = true
+base64.workspace = true
+hex.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+ferro-auth-adapters.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+axum.workspace = true
+tower.workspace = true

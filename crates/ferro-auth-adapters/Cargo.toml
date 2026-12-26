@@ -1,0 +1,32 @@
+[package]
+name = "ferro-auth-adapters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Database adapters, SQLite/Postgres/MySQL DDL migrations, internal adapter, and secondary storage for FerroAuth"
+keywords = ["authentication", "sqlite", "database", "migrations", "redis"]
+categories = ["database", "authentication"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-utils.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+http.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+base64.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

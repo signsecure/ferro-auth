@@ -5,7 +5,7 @@ import { authSecret, stripeSecret } from "./crypto";
 
 export const password = "WirePassword-123!";
 export const email = "alice@example.com";
-export const sessionCookie = "better-auth.session_token";
+export const sessionCookie = "ferro-auth.session_token";
 
 type Status = number | number[];
 type Message = {
@@ -91,22 +91,22 @@ export class ServerHandle {
   private constructor(readonly origin: string, private child: Bun.Subprocess) {}
 
   static async start() {
-    const exe = "better-auth-server" + (process.platform === "win32" ? ".exe" : "");
-    const bin = process.env.BETTER_AUTH_SERVER_BIN ?? resolve(import.meta.dir, "../../target/debug", exe);
+    const exe = "ferro-auth-server" + (process.platform === "win32" ? ".exe" : "");
+    const bin = process.env.FERRO_AUTH_SERVER_BIN ?? resolve(import.meta.dir, "../../target/debug", exe);
     // Keep local database paths, URL overrides and service credentials out of the test process.
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
-      !/^(BETTER_AUTH_|STRIPE_)/i.test(name)));
+      !/^(FERRO_AUTH_|STRIPE_)/i.test(name)));
     const child = Bun.spawn([bin], {
       stdin: "ignore", stdout: "pipe", stderr: "pipe",
       env: {
         ...env,
-        BETTER_AUTH_HOST: "127.0.0.1",
-        BETTER_AUTH_PORT: "0",
-        BETTER_AUTH_SECRET: authSecret,
-        BETTER_AUTH_STRIPE_WEBHOOK_SECRET: stripeSecret,
-        BETTER_AUTH_TEST_MODE: "1",
-        BETTER_AUTH_DB_PATH: ":memory:",
-        BETTER_AUTH_TRUSTED_ORIGINS: "http://127.0.0.1:*,http://localhost:*",
+        FERRO_AUTH_HOST: "127.0.0.1",
+        FERRO_AUTH_PORT: "0",
+        FERRO_AUTH_SECRET: authSecret,
+        FERRO_AUTH_STRIPE_WEBHOOK_SECRET: stripeSecret,
+        FERRO_AUTH_TEST_MODE: "1",
+        FERRO_AUTH_DB_PATH: ":memory:",
+        FERRO_AUTH_TRUSTED_ORIGINS: "http://127.0.0.1:*,http://localhost:*",
       },
     });
     let logs = "";

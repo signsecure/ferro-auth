@@ -1,0 +1,40 @@
+[package]
+name = "ferro-auth-plugins-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Authentication plugins for FerroAuth: 2FA/TOTP, JWT/JWKS, bearer, multi-session, OTP, magic link, username, and phone"
+keywords = ["totp", "2fa", "jwt", "magic-link", "authentication"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-utils.workspace = true
+ferro-auth-oauth2.workspace = true
+ferro-auth-adapters.workspace = true
+ferro-auth.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+url.workspace = true
+percent-encoding.workspace = true
+http.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+p521.workspace = true
+subtle.workspace = true
+rand.workspace = true
+base64.workspace = true
+data-encoding.workspace = true
+
+[dev-dependencies]
+ferro-auth-social-providers.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

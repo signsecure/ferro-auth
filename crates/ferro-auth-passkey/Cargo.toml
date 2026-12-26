@@ -1,0 +1,40 @@
+[package]
+name = "ferro-auth-passkey"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Pure-Rust WebAuthn Passkey plugin for FerroAuth supporting CBOR/COSE registration and authentication across 10 algorithms"
+keywords = ["webauthn", "passkey", "fido2", "cose", "authentication"]
+categories = ["authentication", "cryptography"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-adapters.workspace = true
+ferro-auth-client.workspace = true
+ferro-auth.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+url.workspace = true
+http.workspace = true
+ciborium.workspace = true
+sha2.workspace = true
+p256.workspace = true
+p384.workspace = true
+p521.workspace = true
+ed25519-dalek.workspace = true
+rsa.workspace = true
+subtle.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+ferro-auth-plugins-web.workspace = true
+bytes.workspace = true
+futures.workspace = true
+rand.workspace = true

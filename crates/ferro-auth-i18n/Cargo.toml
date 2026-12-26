@@ -1,0 +1,25 @@
+[package]
+name = "ferro-auth-i18n"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "RFC 9110 Accept-Language negotiation and 23 built-in localization packs for FerroAuth"
+keywords = ["i18n", "localization", "accept-language", "authentication", "ferro-auth"]
+categories = ["internationalization", "authentication"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+http.workspace = true
+percent-encoding.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

@@ -1,0 +1,46 @@
+[package]
+name = "ferro-auth-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "CLI for FerroAuth: Prisma/Drizzle/Kysely/SeaORM schema generation, SQL migrations, secrets, and admin bootstrap"
+keywords = ["cli", "authentication", "migrations", "codegen", "ferro-auth"]
+categories = ["command-line-utilities", "authentication"]
+
+[dependencies]
+reqwest.workspace = true
+hex.workspace = true
+semver = "1"
+base64.workspace = true
+rand.workspace = true
+regex.workspace = true
+heck = "0.5"
+similar = "2"
+tempfile = "3"
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-utils.workspace = true
+ferro-auth-adapters.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+indexmap.workspace = true
+chrono.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+ferro-auth-api-key.workspace = true
+ferro-auth-oauth-provider.workspace = true
+ferro-auth-passkey.workspace = true
+ferro-auth-plugins-auth.workspace = true
+ferro-auth-plugins-org.workspace = true
+ferro-auth-plugins-web.workspace = true
+ferro-auth-scim.workspace = true
+ferro-auth-sso.workspace = true
+ferro-auth-stripe.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

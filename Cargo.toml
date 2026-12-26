@@ -1,63 +1,65 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/better-auth-utils",
-    "crates/better-auth-crypto",
-    "crates/better-auth-core",
-    "crates/better-auth-oauth2",
-    "crates/better-auth-adapters",
-    "crates/better-auth-social-providers",
-    "crates/better-auth-i18n",
-    "crates/better-auth-telemetry",
-    "crates/better-auth-access",
-    "crates/better-auth-client",
-    "crates/better-auth-cimd",
-    "crates/better-auth-cli",
-    "crates/better-auth",
-    "crates/better-auth-plugins-auth",
-    "crates/better-auth-plugins-org",
-    "crates/better-auth-plugins-web",
-    "crates/better-auth-oauth-provider",
-    "crates/better-auth-mcp",
-    "crates/better-auth-sso",
-    "crates/better-auth-scim",
-    "crates/better-auth-api-key",
-    "crates/better-auth-passkey",
-    "crates/better-auth-stripe",
-    "crates/better-auth-server",
+    "crates/ferro-auth-utils",
+    "crates/ferro-auth-crypto",
+    "crates/ferro-auth-core",
+    "crates/ferro-auth-oauth2",
+    "crates/ferro-auth-adapters",
+    "crates/ferro-auth-social-providers",
+    "crates/ferro-auth-i18n",
+    "crates/ferro-auth-telemetry",
+    "crates/ferro-auth-access",
+    "crates/ferro-auth-client",
+    "crates/ferro-auth-cimd",
+    "crates/ferro-auth-cli",
+    "crates/ferro-auth",
+    "crates/ferro-auth-plugins-auth",
+    "crates/ferro-auth-plugins-org",
+    "crates/ferro-auth-plugins-web",
+    "crates/ferro-auth-oauth-provider",
+    "crates/ferro-auth-mcp",
+    "crates/ferro-auth-sso",
+    "crates/ferro-auth-scim",
+    "crates/ferro-auth-api-key",
+    "crates/ferro-auth-passkey",
+    "crates/ferro-auth-stripe",
+    "crates/ferro-auth-server",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/signsecure/betterauth-rust"
-homepage = "https://github.com/signsecure/betterauth-rust"
+repository = "https://github.com/signsecure/ferro-auth"
+readme = "README.md"
+keywords = ["authentication", "auth", "oauth2", "oidc", "webauthn"]
+categories = ["authentication", "web-programming"]
 
 [workspace.dependencies]
 # Internal workspace crates
-better-auth-utils = { path = "crates/better-auth-utils" }
-better-auth-crypto = { path = "crates/better-auth-crypto" }
-better-auth-core = { path = "crates/better-auth-core" }
-better-auth-oauth2 = { path = "crates/better-auth-oauth2" }
-better-auth-adapters = { path = "crates/better-auth-adapters" }
-better-auth-social-providers = { path = "crates/better-auth-social-providers" }
-better-auth-i18n = { path = "crates/better-auth-i18n" }
-better-auth-telemetry = { path = "crates/better-auth-telemetry" }
-better-auth-access = { path = "crates/better-auth-access" }
-better-auth-client = { path = "crates/better-auth-client" }
-better-auth-cimd = { path = "crates/better-auth-cimd" }
-better-auth = { path = "crates/better-auth" }
-better-auth-plugins-auth = { path = "crates/better-auth-plugins-auth" }
-better-auth-plugins-org = { path = "crates/better-auth-plugins-org" }
-better-auth-plugins-web = { path = "crates/better-auth-plugins-web" }
-better-auth-oauth-provider = { path = "crates/better-auth-oauth-provider" }
-better-auth-mcp = { path = "crates/better-auth-mcp" }
-better-auth-sso = { path = "crates/better-auth-sso" }
-better-auth-scim = { path = "crates/better-auth-scim" }
-better-auth-api-key = { path = "crates/better-auth-api-key" }
-better-auth-passkey = { path = "crates/better-auth-passkey" }
-better-auth-stripe = { path = "crates/better-auth-stripe" }
+ferro-auth-utils = { version = "0.1.0", path = "crates/ferro-auth-utils" }
+ferro-auth-crypto = { version = "0.1.0", path = "crates/ferro-auth-crypto" }
+ferro-auth-core = { version = "0.1.0", path = "crates/ferro-auth-core" }
+ferro-auth-oauth2 = { version = "0.1.0", path = "crates/ferro-auth-oauth2" }
+ferro-auth-adapters = { version = "0.1.0", path = "crates/ferro-auth-adapters" }
+ferro-auth-social-providers = { version = "0.1.0", path = "crates/ferro-auth-social-providers" }
+ferro-auth-i18n = { version = "0.1.0", path = "crates/ferro-auth-i18n" }
+ferro-auth-telemetry = { version = "0.1.0", path = "crates/ferro-auth-telemetry" }
+ferro-auth-access = { version = "0.1.0", path = "crates/ferro-auth-access" }
+ferro-auth-client = { version = "0.1.0", path = "crates/ferro-auth-client" }
+ferro-auth-cimd = { version = "0.1.0", path = "crates/ferro-auth-cimd" }
+ferro-auth = { version = "0.1.0", path = "crates/ferro-auth" }
+ferro-auth-plugins-auth = { version = "0.1.0", path = "crates/ferro-auth-plugins-auth" }
+ferro-auth-plugins-org = { version = "0.1.0", path = "crates/ferro-auth-plugins-org" }
+ferro-auth-plugins-web = { version = "0.1.0", path = "crates/ferro-auth-plugins-web" }
+ferro-auth-oauth-provider = { version = "0.1.0", path = "crates/ferro-auth-oauth-provider" }
+ferro-auth-mcp = { version = "0.1.0", path = "crates/ferro-auth-mcp" }
+ferro-auth-sso = { version = "0.1.0", path = "crates/ferro-auth-sso" }
+ferro-auth-scim = { version = "0.1.0", path = "crates/ferro-auth-scim" }
+ferro-auth-api-key = { version = "0.1.0", path = "crates/ferro-auth-api-key" }
+ferro-auth-passkey = { version = "0.1.0", path = "crates/ferro-auth-passkey" }
+ferro-auth-stripe = { version = "0.1.0", path = "crates/ferro-auth-stripe" }
 
 # Async & runtime
 tokio = { version = "1", features = ["full"] }

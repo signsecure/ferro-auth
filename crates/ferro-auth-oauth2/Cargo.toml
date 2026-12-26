@@ -1,0 +1,42 @@
+[package]
+name = "ferro-auth-oauth2"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "OAuth 2.0 and OIDC helpers for FerroAuth: PKCE, JWS/JWKS caching, DPoP (RFC 9449), and private_key_jwt"
+keywords = ["oauth2", "oidc", "dpop", "jwks", "pkce"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-utils.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_urlencoded.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+url.workspace = true
+percent-encoding.workspace = true
+http.workspace = true
+reqwest.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+ed25519-dalek.workspace = true
+p256.workspace = true
+p384.workspace = true
+p521.workspace = true
+rsa.workspace = true
+rand.workspace = true
+base64.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+axum.workspace = true
+tower.workspace = true

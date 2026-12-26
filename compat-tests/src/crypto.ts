@@ -15,8 +15,8 @@ async function hmac(hash: string, secret: Uint8Array<ArrayBuffer>, bytes: Uint8A
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes));
 }
 
-export const stripeSecret = "whsec_better_auth_rust_test";
-export const authSecret = "better-auth-rust-test-secret-32-bytes-min";
+export const stripeSecret = "whsec_ferro_auth_rust_test";
+export const authSecret = "ferro-auth-rust-test-secret-32-bytes-min";
 
 export async function verifySessionCookie(value: string, token: string) {
   const [raw, signature, extra] = decodeURIComponent(value).split(".");
@@ -50,7 +50,7 @@ function decodeBase32(secret: string) {
   return new Uint8Array(bytes);
 }
 
-// RFC 6238, using Better Auth's six digits and 30-second SHA-1 time step.
+// RFC 6238, using FerroAuth's six digits and 30-second SHA-1 time step.
 export async function totp(secret: string, seconds = Date.now() / 1000, digits = 6) {
   const counter = new Uint8Array(8);
   new DataView(counter.buffer).setBigUint64(0, BigInt(Math.floor(seconds / 30)));

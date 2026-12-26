@@ -1,0 +1,25 @@
+[package]
+name = "ferro-auth-utils"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "URL, host/IP/CIDR classification, wildcard matching, redirect-URI validation, and Fetch Metadata helpers for FerroAuth"
+keywords = ["authentication", "url", "cidr", "ssrf", "ferro-auth"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+url.workspace = true
+regex.workspace = true
+percent-encoding.workspace = true
+http.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

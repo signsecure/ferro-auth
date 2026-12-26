@@ -1,0 +1,52 @@
+[package]
+name = "ferro-auth-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "Unified Axum HTTP server binary and library wiring FerroAuth core and all 24 plugins onto SQLite"
+keywords = ["authentication", "axum", "server", "oauth2", "ferro-auth"]
+categories = ["authentication", "web-programming::http-server"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-utils.workspace = true
+ferro-auth-oauth2.workspace = true
+ferro-auth-adapters.workspace = true
+ferro-auth-social-providers.workspace = true
+ferro-auth-i18n.workspace = true
+ferro-auth-telemetry.workspace = true
+ferro-auth-access.workspace = true
+ferro-auth-client.workspace = true
+ferro-auth-cimd.workspace = true
+ferro-auth.workspace = true
+ferro-auth-plugins-auth.workspace = true
+ferro-auth-plugins-org.workspace = true
+ferro-auth-plugins-web.workspace = true
+ferro-auth-oauth-provider.workspace = true
+ferro-auth-mcp.workspace = true
+ferro-auth-sso.workspace = true
+ferro-auth-scim.workspace = true
+ferro-auth-api-key.workspace = true
+ferro-auth-passkey.workspace = true
+ferro-auth-stripe.workspace = true
+tokio.workspace = true
+axum.workspace = true
+http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+url.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tower.workspace = true
+reqwest.workspace = true
+base64.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+hex.workspace = true

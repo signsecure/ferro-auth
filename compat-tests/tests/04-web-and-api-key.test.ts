@@ -101,7 +101,7 @@ describe("web plugins and API keys", () => {
     await server().client().signUp();
     const browser = server().client();
     await browser.signIn();
-    const method = browser.lastCookies.find(c => c.name === "better-auth.last_used_login_method");
+    const method = browser.lastCookies.find(c => c.name === "ferro-auth.last_used_login_method");
     expect(method).toMatchObject({ value: "email", httpOnly: false });
   });
 });

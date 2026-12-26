@@ -1,0 +1,34 @@
+[package]
+name = "ferro-auth-stripe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Stripe billing and subscription plugin for FerroAuth with seat-based org billing and atomic HMAC-SHA256 webhooks"
+keywords = ["stripe", "billing", "subscriptions", "webhooks", "ferro-auth"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-adapters.workspace = true
+ferro-auth-client.workspace = true
+ferro-auth.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+url.workspace = true
+http.workspace = true
+reqwest.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+ferro-auth-plugins-org.workspace = true
+axum.workspace = true
+bytes.workspace = true

@@ -1,5 +1,5 @@
 {
-  "name": "better-auth-rust-compat-tests",
+  "name": "ferro-auth-rust-compat-tests",
   "private": true,
   "type": "module",
   "scripts": {

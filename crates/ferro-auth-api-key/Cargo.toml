@@ -1,0 +1,35 @@
+[package]
+name = "ferro-auth-api-key"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "API key authentication plugin for FerroAuth with SHA-256 hashing, rate limits, quotas, org permissions, and session emulation"
+keywords = ["api-key", "rate-limiting", "authentication", "authorization", "ferro-auth"]
+categories = ["authentication", "web-programming"]
+
+[dependencies]
+ferro-auth-core.workspace = true
+ferro-auth-crypto.workspace = true
+ferro-auth-adapters.workspace = true
+ferro-auth-access.workspace = true
+ferro-auth-client.workspace = true
+ferro-auth.workspace = true
+ferro-auth-plugins-org.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+chrono.workspace = true
+http.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+ferro-auth-plugins-auth.workspace = true
+url.workspace = true
