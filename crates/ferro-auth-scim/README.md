@@ -16,4 +16,4 @@ For a single directory-backed SSO provider, pass a `ScimSsoLink` as the SSO plug
 
 To project membership, install the organization plugin and configure `ScimOptions.organizations` with an `OrganizationProjection` per connection ID. Set an optional `default_role` and map group external IDs to roles in `group_roles` (only configured group external IDs map to roles, never provider-supplied role names). The projection tracks its own grants so it can preserve manually assigned roles.
 
-The [test map](TESTS.md) lists the scenarios covered and the remaining differences from upstream. The integration tests in [tests.rs](src/tests.rs) include credential issuance and revocation, directory-backed sign-in, session revocation and organization grants.
+The [test map](https://github.com/signsecure/ferro-auth/blob/main/crates/ferro-auth-scim/TESTS.md) lists the scenarios covered and the remaining differences from upstream. The integration tests in [tests.rs](https://github.com/signsecure/ferro-auth/blob/main/crates/ferro-auth-scim/src/tests.rs) include credential issuance and revocation, directory-backed sign-in, session revocation and organization grants.

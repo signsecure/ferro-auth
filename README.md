@@ -142,7 +142,7 @@ cd compat-tests
 bun test
 ```
 
-Maintainers can preview the release with [PowerShell](https://github.com/signsecure/ferro-auth/blob/main/scripts/publish-crates.ps1) (`./scripts/publish-crates.ps1 -DryRun`) or [Bash](https://github.com/signsecure/ferro-auth/blob/main/scripts/publish-crates.sh) (`bash scripts/publish-crates.sh --dry-run`). Both verify the three dependency-free workspace crates with `cargo publish --dry-run` and package the others without compiling the archives. Omitting the dry-run flag publishes unpublished versions.
+Maintainers can preview the release with [PowerShell](https://github.com/signsecure/ferro-auth/blob/main/scripts/publish-crates.ps1) (`./scripts/publish-crates.ps1 -DryRun`) or [Bash](https://github.com/signsecure/ferro-auth/blob/main/scripts/publish-crates.sh) (`bash scripts/publish-crates.sh --dry-run`). Both verify the three crates with no internal dependencies with `cargo publish --dry-run` and package the others without compiling the archives. Omitting the dry-run flag publishes unpublished versions.
 
 ## License
 

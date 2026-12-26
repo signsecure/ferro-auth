@@ -57,7 +57,7 @@ READY <base_url>
 
 Verify the server is responding with `GET <base_url>/api/auth/ok` (returns `{ "ok": true }`). Stop it gracefully with `Ctrl+C`.
 
-> The default database lives in memory and disappears on shutdown. The binary also captures verification emails, password resets, one-time codes, magic links and invitations in an in-memory `Outbox`. Standard mode hides `/__test/outbox`. To send real messages, supply delivery callbacks in your application.
+> The default database lives in memory and disappears on shutdown. The binary also captures verification emails, password resets, one-time codes, magic links and invitations in an in-memory `Outbox`. Standard mode hides `/__test/outbox`. Both `build_app` and `bind_server` use this outbox. It has no size limit or automatic eviction. For real email or SMS delivery, configure the delivery callbacks in your own `FerroAuthOptions` and plugin options with [ferro-auth](https://docs.rs/ferro-auth).
 
 ## Environment Variables
 
@@ -111,7 +111,7 @@ All 24 plugins below are registered in the server runtime (plus core auth config
 - **Auth & Sessions**: `two-factor`, `jwt` (`/api/auth/jwks`, `/api/auth/token`), `bearer`, `multi-session`, `email-otp`, `magic-link`, `one-time-token`, `username`, `phone-number`
 - **Organizations & Admin**: `organization` (teams + dynamic access control + invitations), `admin`
 - **Web & Discovery**: `anonymous`, `device-authorization`, `last-login-method` (`store_in_database: true`), `open-api` (`/api/auth/reference`, `/api/auth/open-api/generate-schema`), `siwe`, `i18n` (all 23 built-in locale packs, default `en`, `Header` -> `Cookie` -> `Session` detection), `cimd`
-- **Ecosystem**: `api-key` (`default` user config with session emulation + `organization` config), `passkey`, `oauth-provider` (wrapped via `ferro-auth-mcp::mcp`, providing OAuth 2.1 / OIDC + MCP protected resource metadata for `<base_url>/mcp`), `sso`, `scim`, `stripe` (`create_customer_on_sign_up: true`, org billing, `starter` + `pro` plans with 14-day free trial on `pro`)
+- **Ecosystem**: `api-key` (`default` user config with session emulation + `organization` config), `passkey`, `oauth-provider` (wrapped via `ferro_auth_mcp::mcp`, providing OAuth 2.1 / OIDC + MCP protected resource metadata for `<base_url>/mcp`), `sso`, `scim`, `stripe` (`create_customer_on_sign_up: true`, org billing, `starter` + `pro` plans with 14-day free trial on `pro`)
 
 ## Library Usage
 

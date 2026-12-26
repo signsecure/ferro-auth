@@ -22,4 +22,4 @@ Supply the SP signing certificate in `samlConfig.spMetadata.cert` (and an RSA pr
 
 Use `/sso/saml2/sp/metadata?providerId=...` (relative to the FerroAuth base URL) to configure the IdP. The expected assertion consumer URL ends in `/sso/saml2/sp/acs/{providerId}`. Use HTTPS for cross-site POST cookies. IdP-initiated sign-in requires `allow_idp_initiated: true` and a trusted fallback callback in `samlConfig.idpInitiatedCallbackUrl` or `samlConfig.callbackUrl`.
 
-Review the [test map and implementation differences](TESTS.md) before deployment. The XML verifier supports a restricted signature profile and has not had an independent security review.
+Review the [test map and implementation differences](https://github.com/signsecure/ferro-auth/blob/main/crates/ferro-auth-sso/TESTS.md) before deployment. The XML verifier supports a restricted signature profile and has not had an independent security review.

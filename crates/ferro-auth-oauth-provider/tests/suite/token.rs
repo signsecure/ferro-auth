@@ -122,19 +122,28 @@ async fn issues_a_jwt_for_a_resource() {
 
 #[tokio::test]
 async fn redeems_a_code_once_when_two_requests_race() {
-    let (server, client) = setup(with_resource()).await;
+    let (server, watch) = Server::watched(with_resource()).await;
+    let client = client(&server).await;
     let grant = server.code_for(&client, "openid offline_access", &[]).await;
-    let (first, second) = tokio::join!(
-        server.redeem(&client, &grant, &[]),
-        server.redeem(&client, &grant, &[]),
-    );
-    let (won, lost) = match first.is_ok() {
-        true => (first, second),
-        false => (second, first),
-    };
+    // Pause after reading the code but before consuming it. Let the other
+    // request finish issuance first. The next test covers earlier revocation.
+    let mut lookup = watch.hold(AdapterAction::FindOne, "session");
+    let (lost, won) = tokio::join!(server.redeem(&client, &grant, &[]), async {
+        lookup.reached().await;
+        let won = server.redeem(&client, &grant, &[]).await;
+        lookup.release();
+        won
+    });
     let tokens = assert_ok(&won);
     assert!(tokens["access_token"].is_string() && tokens["id_token"].is_string());
     assert_error(&lost, 400, "invalid_grant");
+    assert_eq!(
+        server
+            .userinfo(text(&tokens, "access_token"))
+            .await
+            .status(),
+        401
+    );
 }
 
 #[tokio::test]
